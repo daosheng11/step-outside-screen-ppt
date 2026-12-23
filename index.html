@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F2BE32'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23E0442B'/%3E%3C/svg%3E" />
+  <title>走出屏幕之外 — 包豪斯版画互动汇报</title>
+  <style>
+    :root {
+      --sans: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", system-ui, sans-serif;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      --ink: #141311;
+      --muted: #4A4742;
+      --cream: #F6F2E9;
+      --red: #E0442B;
+      --blue: #0A84FF;
+      --cobalt: #1B4BD1;
+      --gold: #F2B705;
+      --green: #1F7A63;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+    }
+
+    /* =====================================================================
+       SCENE 0: DEADPAN STERILE BORING PPT -> KEYNOTE BLUE SELECTION PEEL!
+       ===================================================================== */
+    #slide-boring {
+      position: fixed; inset: 0; z-index: 30;
+      background: #FFFFFF; color: #1A1A1A;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform-origin: 12% 15%;
+      transition: opacity 0.3s ease;
+    }
+    #slide-boring.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+
+    .boring-stripe-top { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #4472C4; }
+    .boring-stripe-bot { position: absolute; bottom: 0; left: 0; right: 0; height: 16px; background: #4472C4; }
+    .boring-box {
+      position: relative;
+      text-align: center;
+      padding: 28px 46px;
+      max-width: 820px;
+    }
+    .boring-course { font-size: 20px; color: #595959; letter-spacing: 0.08em; margin-bottom: 18px; }
+    .boring-title { font-size: clamp(42px, 5.4vw, 66px); font-weight: 600; color: #111; letter-spacing: 0.06em; margin-bottom: 16px; }
+    .boring-sub { font-size: 20px; color: #767676; margin-bottom: 36px; }
+    .boring-meta { font-size: 15px; color: #8A8A8A; line-height: 1.9; }
+    .boring-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      font-size: 13px; color: #9CA3AF; letter-spacing: 0.08em;
+    }
+    .boring-num {
+      position: absolute; right: 28px; bottom: 28px; font-size: 14px; color: #9CA3AF; font-family: Georgia, serif;
+    }
+
+    /* Keynote blue selection handles that snap on right before the sheet tears away! */
+    .boring-keynote-frame {
+      position: absolute; inset: 0;
+      border: 2px solid var(--blue);
+      opacity: 0; pointer-events: none;
+    }
+    .boring-keynote-frame i {
+      position: absolute; width: 9px; height: 9px; background: #FFF; border: 2px solid var(--blue);
+    }
+    .boring-keynote-frame i:nth-child(1) { top: -5px; left: -5px; }
+    .boring-keynote-frame i:nth-child(2) { top: -5px; left: 50%; transform: translateX(-50%); }
+    .boring-keynote-frame i:nth-child(3) { top: -5px; right: -5px; }
+    .boring-keynote-frame i:nth-child(4) { top: 50%; right: -5px; transform: translateY(-50%); }
+    .boring-keynote-frame i:nth-child(5) { bottom: -5px; right: -5px; }
+    .boring-keynote-frame i:nth-child(6) { bottom: -5px; left: 50%; transform: translateX(-50%); }
+    .boring-keynote-frame i:nth-child(7) { bottom: -5px; left: -5px; }
+    .boring-keynote-frame i:nth-child(8) { top: 50%; left: -5px; transform: translateY(-50%); }
+
+    #slide-boring.peeling .boring-keynote-frame { opacity: 1; }
+    #slide-boring.peeling {
+      animation: keynotePeel 0.62s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+    }
+    @keyframes keynotePeel {
+      0% { transform: scale(1) rotate(0deg) translate(0, 0); box-shadow: none; opacity: 1; }
+      28% { transform: scale(0.92) rotate(-1.6deg) translate(0, 0); box-shadow: 0 28px 64px rgba(0,0,0,0.28); opacity: 1; }
+      100% { transform: scale(0.75) rotate(-12deg) translate(-110%, -55%); box-shadow: 0 40px 80px rgba(0,0,0,0.35); opacity: 0; }
+    }
+
+    /* =====================================================================
+       EDITORIAL BAUHAUS SLIDE LAYERS (ZERO CLUTTERED DARK BOXES!)
+       ===================================================================== */
+    .slide-layer {
+      position: fixed; inset: 0; z-index: 10;
+      pointer-events: none; visibility: hidden; opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+      display: flex;
+      padding: 6vh 5.5vw 8vh;
+    }
+    .slide-layer.active {
+      visibility: visible; opacity: 1; transform: translateY(0);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    .col-left {
+      align-self: center;
+      width: min(510px, 43vw);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .kicker-dot { width: 9px; height: 9px; background: var(--red); display: inline-block; }
+
+    .b-title {
+      font-size: clamp(30px, 3.4vw, 48px);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .b-title .serif-italic {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .ink-rule { height: 3px; width: 64px; background: var(--ink); }
+    .ink-rule.red { background: var(--red); }
+    .ink-rule.light { background: var(--cream); }
+
+    .b-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 13px;
+      font-size: clamp(14.5px, 1.25vw, 17px);
+      line-height: 1.62;
+    }
+    .b-list li {
+      padding-left: 16px;
+      border-left: 3px solid var(--ink);
+    }
+    .b-list.red li { border-left-color: var(--red); }
+    .b-list.green li { border-left-color: var(--green); }
+    .b-list strong { font-weight: 800; }
+
+    .poetic-line {
+      font-family: var(--serif);
+      font-size: clamp(15px, 1.35vw, 19px);
+      line-height: 1.65;
+      padding: 12px 16px;
+      background: rgba(246, 242, 233, 0.88);
+      border-left: 4px solid var(--ink);
+      color: var(--ink);
+    }
+
+    /* Scene 2: Dynamic light->dark ink shift on 142-tile collapse! */
+    .slide-layer[data-scene="2"] { color: #141311; transition: color 0.35s ease, opacity 0.45s ease; }
+    .slide-layer[data-scene="2"].collapsed-dark { color: #F6F2E9; }
+    .slide-layer[data-scene="2"] .tension-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px;
+    }
+    .tension-item {
+      border-top: 2px solid currentColor;
+      padding-top: 8px;
+    }
+    .tension-item .t-who {
+      font-size: 14px; font-weight: 800; color: var(--red); margin-bottom: 4px;
+    }
+    .tension-item .t-say {
+      font-size: 13.5px; line-height: 1.5; opacity: 0.9;
+    }
+    .slide-layer[data-scene="2"].collapsed-dark .poetic-line {
+      background: rgba(224, 68, 43, 0.18);
+      border-left-color: var(--red);
+      color: #F6F2E9;
+    }
+
+    /* Scene 3: Bauhaus Action Button */
+    .bauhaus-btn {
+      pointer-events: none;
+      width: fit-content;
+      border: 2.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+      padding: 12px 24px;
+      font-family: var(--sans);
+      font-size: 15px; font-weight: 800; letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--red);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+    }
+    .slide-layer.active .bauhaus-btn { pointer-events: auto; }
+    .bauhaus-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--red); }
+    .bauhaus-btn.done { background: var(--green); border-color: var(--green); box-shadow: 4px 4px 0 var(--ink); }
+
+    /* Scene 4: Clean 2-col Botanical Notes */
+    .bot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bot-col { border-top: 2.5px solid #173B2E; padding-top: 9px; }
+    .bot-col h4 { font-size: 14.5px; font-weight: 800; color: #173B2E; margin-bottom: 4px; }
+    .bot-col p { font-size: 13.5px; line-height: 1.52; color: #2D4A3E; }
+    .bot-badge {
+      padding: 11px 15px;
+      background: #173B2E; color: #F6F1E6;
+      font-size: 14px; line-height: 1.55;
+    }
+    .bot-badge strong { color: #F2B705; }
+
+    /* Scene 5: Split-Poster Overlay & Handle */
+    #split-control {
+      position: fixed; inset: 0; z-index: 16;
+      pointer-events: none; visibility: hidden; opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #split-control.active { visibility: visible; opacity: 1; }
+    #split-handle {
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 44px; transform: translateX(-50%);
+      cursor: ew-resize; pointer-events: auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #split-handle::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 3px; transform: translateX(-50%);
+      background: var(--blue);
+    }
+    .split-pill {
+      position: relative; z-index: 2;
+      padding: 8px 14px;
+      background: var(--blue); color: #FFFFFF;
+      font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em;
+      white-space: nowrap;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    .split-corner {
+      position: absolute; top: 4.5vh; padding: 8px 14px; font-weight: 800; font-size: 14px; letter-spacing: 0.08em;
+    }
+    .split-corner.left { left: 4vw; background: #121316; color: #F6F2E9; border: 2px solid #38BDF8; }
+    .split-corner.right { right: 4vw; background: #F6F2E9; color: #141311; border: 2px solid #141311; }
+
+    .split-thesis {
+      position: relative;
+      z-index: 22;
+      margin: auto auto 1.5vh;
+      max-width: 780px; text-align: center;
+      background: #F6F2E9; color: #141311;
+      border: 3px solid #141311;
+      box-shadow: 7px 7px 0 #141311;
+      padding: 16px 28px;
+    }
+    .slide-layer[data-scene="5"] { z-index: 20; }
+    .split-thesis h2 { font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; margin-bottom: 6px; }
+    .split-thesis p { font-size: 14.5px; color: #3F3D39; line-height: 1.55; }
+
+    /* Scene 6: Two-Day Execution & 3 Challenges (Full-width Editorial Layout) */
+    .full-col {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .s6-top {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+      padding: 0 3.5vw;
+    }
+    .s6-top .b-title { font-size: clamp(24px, 2.45vw, 34px); white-space: nowrap; }
+    .s6-stats { display: flex; gap: 26px; flex-shrink: 0; }
+    .s6-stat { white-space: nowrap; }
+    .s6-stat .n { font-size: clamp(22px, 2.2vw, 30px); font-weight: 900; color: var(--red); line-height: 1.1; }
+    .s6-stat .l { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    .s6-bottom {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      padding: 0 3.5vw 1.5vh;
+    }
+    .chal-col { border-top: 3px solid var(--ink); padding-top: 12px; }
+    .chal-col .c-num { font-family: monospace; font-size: 13px; font-weight: 800; color: var(--red); margin-bottom: 4px; }
+    .chal-col h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .chal-col p { font-size: 14px; line-height: 1.58; color: var(--muted); }
+
+    /* Scene 7: 7 Bauhaus Teammates + Instructor Colophon with Keynote Blue Hover Box */
+    .s7-head { padding: 0 2vw; }
+    #team-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      padding: 0 2vw 2vh;
+    }
+    .bauhaus-member {
+      position: relative;
+      pointer-events: none;
+      background: #FFFFFF;
+      border: 2px solid #141311;
+      padding: 15px 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .bauhaus-member.mentor-card {
+      background: #141311;
+      border-color: #141311;
+    }
+    .slide-layer.active .bauhaus-member { pointer-events: auto; }
+    .bauhaus-member:hover {
+      border-color: var(--blue);
+      transform: translate(-2px, -3px);
+      box-shadow: 6px 6px 0 rgba(10, 132, 255, 0.22);
+    }
+    .bauhaus-member .k-handles { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+    .bauhaus-member:hover .k-handles { opacity: 1; }
+    .k-handles i {
+      position: absolute; width: 7px; height: 7px; background: #FFF; border: 1.8px solid var(--blue);
+    }
+    .k-handles i:nth-child(1) { top: -4px; left: -4px; }
+    .k-handles i:nth-child(2) { top: -4px; left: 50%; transform: translateX(-50%); }
+    .k-handles i:nth-child(3) { top: -4px; right: -4px; }
+    .k-handles i:nth-child(4) { top: 50%; right: -4px; transform: translateY(-50%); }
+    .k-handles i:nth-child(5) { bottom: -4px; right: -4px; }
+    .k-handles i:nth-child(6) { bottom: -4px; left: 50%; transform: translateX(-50%); }
+    .k-handles i:nth-child(7) { bottom: -4px; left: -4px; }
+    .k-handles i:nth-child(8) { top: 50%; left: -4px; transform: translateY(-50%); }
+
+    .m-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .m-name { font-size: 18px; font-weight: 900; color: var(--ink); }
+    .m-tag { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .m-role { font-size: 13px; color: #3F3D39; line-height: 1.48; margin-bottom: 5px; }
+    .m-cast { font-size: 13px; font-weight: 800; }
+
+    /* Scene 8: Golden-Hour Risograph Film Poster Finale */
+    .finale-box {
+      margin: auto; text-align: center; max-width: 820px;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+    .finale-kicker {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.22em;
+      color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 6px;
+    }
+    .finale-h1 {
+      font-family: var(--serif);
+      font-size: clamp(48px, 6.4vw, 86px);
+      font-weight: 900; letter-spacing: 0.14em; color: var(--ink); line-height: 1.1;
+    }
+    .finale-sub {
+      font-size: clamp(18px, 2vw, 25px); font-weight: 800;
+      letter-spacing: 0.28em; color: var(--red);
+    }
+    .finale-quote {
+      font-family: var(--serif);
+      font-size: clamp(17px, 1.55vw, 22px); line-height: 1.85;
+      color: var(--ink); max-width: 680px;
+    }
+    .finale-credits {
+      font-size: 13.5px; line-height: 1.9; color: #2D2A26; font-weight: 600;
+      padding-top: 12px; border-top: 1.5px solid rgba(20, 19, 17, 0.3);
+    }
+
+    /* =====================================================================
+       WHISPER-QUIET LAST-BORING-SLIDE CHROME (ZERO CLUTTER!)
+       ===================================================================== */
+    #meta-counter {
+      position: fixed; right: 24px; bottom: 16px; z-index: 40;
+      font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 700;
+      color: rgba(20, 19, 17, 0.45); pointer-events: none;
+    }
+    #meta-counter.hidden { opacity: 0; }
+    #meta-counter.on-dark { color: rgba(246, 242, 233, 0.5); }
+
+    #micro-hud {
+      position: fixed; left: 24px; bottom: 14px; z-index: 42;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0.24; transition: opacity 0.25s ease;
+    }
+    #micro-hud:hover { opacity: 1; }
+    #micro-hud.hidden { opacity: 0; pointer-events: none; }
+    .m-btn {
+      border: 1.5px solid rgba(20, 19, 17, 0.35);
+      background: rgba(246, 242, 233, 0.85);
+      color: #141311; padding: 3px 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: var(--sans);
+    }
+    #micro-hud.on-dark .m-btn {
+      border-color: rgba(246, 242, 233, 0.35);
+      background: rgba(20, 19, 17, 0.8); color: #F6F2E9;
+    }
+    .m-btn.active { background: var(--red); color: #FFF; border-color: var(--red); }
+
+    #progress-track {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(20, 19, 17, 0.08); z-index: 45;
+    }
+    #progress-fill {
+      height: 100%; width: 0%; background: var(--red); transition: width 0.35s ease;
+    }
+
+    /* Presenter Speaking Cue Bar (Hidden until pressing N / T) */
+    #presenter-cue {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-130%);
+      z-index: 60; width: min(860px, 90vw);
+      background: #141311; color: #F6F2E9;
+      border: 2px solid #F2B705; padding: 10px 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.22);
+      transition: transform 0.28s ease;
+    }
+    #presenter-cue.visible { transform: translateX(-50%) translateY(0); }
+    #cue-clock {
+      font-family: monospace; font-size: 14px; font-weight: 800; color: #F2B705; white-space: nowrap;
+    }
+    #cue-text { font-size: 13.5px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- SCENE 0: DEADPAN STERILE BORING PPT -->
+  <section id="slide-boring" class="visible">
+    <div class="boring-stripe-top"></div>
+    <div class="boring-box">
+      <div class="boring-keynote-frame"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="boring-course">《思想政治理论实践课》微电影结课汇报</div>
+      <h1 class="boring-title">走出屏幕之外</h1>
+      <div class="boring-sub">主题立意、剧情展开与实践拍摄总结</div>
+      <div class="boring-meta">
+        信息科学与技术学院 · 计算机科学与技术专业<br />
+        组长：马鹏凯 ｜ 成员：何仕、王龙豪、刘灏彬、李硕康、李壹洋、杨振东<br />
+        指导教师：姚晓红
+      </div>
+    </div>
+    <div class="boring-hint">点击屏幕 或 按翻页键 → 开始汇报</div>
+    <div class="boring-num">1</div>
+    <div class="boring-stripe-bot"></div>
+  </section>
+
+  <!-- SCENE 1: 场一 · 指尖的齿轮 -->
+  <section class="slide-layer" data-scene="1">
+    <div class="col-left">
+      <div class="kicker"><span class="kicker-dot"></span>01 · 选题缘起与场次一（1分10秒）</div>
+      <h2 class="b-title">有人用手机看见世界，<br />他却用手机<span class="serif-italic">躲开了世界</span>。</h2>
+      <div class="ink-rule"></div>
+      <ul class="b-list">
+        <li><strong>微电影概况：</strong>思政剧情短片<strong>《走出屏幕之外》</strong>，全片约 <strong>9分20秒</strong>，落点“中国梦 · 学子情”与劳动实践观。</li>
+        <li><strong>宿舍清晨切片：</strong>林远早八闹钟响三遍仍埋头刷短视频，上课、食堂、走路——指尖停不下来，真实生活被算法拖走。</li>
+        <li><strong>戏剧导火索：</strong>清理内存时随手勾选相册，<strong>误删全队耗时三天拍摄的校园植被普查原始素材</strong>。</li>
+      </ul>
+      <div class="poetic-line">〔旁白 OS-02〕滑动的手指没有停下，日子就在指尖的滑动里，悄悄流走了。</div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: 场二 · 满电与关机 -->
+  <section class="slide-layer" data-scene="2">
+    <div class="col-left">
+      <div class="kicker"><span class="kicker-dot"></span>02 · 场次二 · 教室例会（2分30秒）</div>
+      <h2 class="b-title">删掉的照片能找回收站，<br />删掉的信任去哪找？</h2>
+      <div class="tension-grid">
+        <div class="tension-item">
+          <div class="t-who">晓宇 · 数据担当</div>
+          <div class="t-say">熬夜查植物名录，听闻原始照片未备份被删，情绪彻底引爆。</div>
+        </div>
+        <div class="tension-item">
+          <div class="t-who">子琪 · 图鉴担当</div>
+          <div class="t-say">攥紧图鉴草稿声音发颤：“花期过了，乡土树种怎么重拍？”</div>
+        </div>
+        <div class="tension-item">
+          <div class="t-who">浩然 · 气氛担当</div>
+          <div class="t-say">平时最爱笑闹的他收起笑意，全场气氛瞬间跌至冰点。</div>
+        </div>
+        <div class="tension-item">
+          <div class="t-who">苏晴 · 实践队队长</div>
+          <div class="t-say">冷静合上笔记下通牒：四天交稿，明天西校区补测，否则退出。</div>
+        </div>
+      </div>
+      <div class="poetic-line">〔旁白 OS-04 · 死寂声效〕那一晚林远第一次发现：<strong>手机是满电的，人却关机了。</strong></div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: 场三 · 隔着一层框 -->
+  <section class="slide-layer" data-scene="3">
+    <div class="col-left">
+      <div class="kicker"><span class="kicker-dot"></span>03 · 场次三 · 校园绿地长椅（1分20秒）</div>
+      <h2 class="b-title">明明在队伍里，<br />却总像隔着一层屏幕。</h2>
+      <div class="ink-rule red"></div>
+      <ul class="b-list red">
+        <li><strong>室友递出台阶：</strong>陈明拎着两瓶水坐到长椅旁——“大家不是气素材没了，是气你抱着手机丢了魂的状态。”</li>
+        <li><strong>破冰之约：</strong>“错了就补！敢不敢挑战一次<strong>断网一下午</strong>，亲手把丢了的东西找回来？”</li>
+        <li><strong>关键转身：</strong>林远把手机锁进书桌抽屉，翻开纸质《校园植物图鉴》熬夜认特征。</li>
+      </ul>
+      <button id="btn-lock" class="bauhaus-btn">🔒 封存手机 · 撕开蓝框（按 E）</button>
+      <div class="poetic-line">〔旁白 OS-06〕真正的朋友，骂的从来不是你犯的错，而是你不肯站起来的样子。</div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: 场四 · 蹲下来看草木 -->
+  <section class="slide-layer" data-scene="4">
+    <div class="col-left">
+      <div class="kicker" style="color:#173B2E"><span class="kicker-dot" style="background:#1B4BD1"></span>04 · 场次四 · 绿地补测（2分20秒）</div>
+      <h2 class="b-title" style="color:#173B2E">蹲下来，才看得清草木；<br />静下心，才做得成事情。</h2>
+      <div class="bot-grid">
+        <div class="bot-col">
+          <h4>东侧步道 · 晓宇 / 浩然</h4>
+          <p>全员手机统一入袋，清理步道垃圾、核对乔木数据。</p>
+        </div>
+        <div class="bot-col">
+          <h4>西侧草坪 · 苏晴 / 子琪 / 陈明 / 林远</h4>
+          <p>蹲地实测植株高度，逐株核对坐标与长势。</p>
+        </div>
+      </div>
+      <div class="bot-badge">
+        <strong>行动打破偏见：</strong>林远凭图鉴惊喜发现上次漏拍的<strong>附地菜</strong>，并主动标记<strong>3处豚草群落</strong>报后勤处清理；晓宇见到他专注的模样，主动低头致歉。
+      </div>
+      <div class="poetic-line" style="border-left-color:#173B2E">〔旁白 OS-08〕汗水不会骗人。亲手做成一件事的踏实，是刷一万条视频也换不来的。</div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: 场五 · 推开那道线 (Interactive Split Poster) -->
+  <section class="slide-layer" data-scene="5">
+    <div class="split-thesis">
+      <h2>“迷茫是躺着想出来的，浮躁也是刷出来的。”</h2>
+      <p>场次五·树荫和解（1分30秒）：六人并肩走在夕阳林荫道，把思政课的<strong>劳动观与实践观</strong>化作脚下真实的丈量——<strong>左右拖动中轴</strong>，亲手推开屏幕，走进真实青春。</p>
+    </div>
+  </section>
+  <div id="split-control">
+    <div class="split-corner left">屏幕之内 · 算法孤岛</div>
+    <div class="split-corner right">屏幕之外 · 真实青春</div>
+    <div id="split-handle" title="左右拖动对比 屏幕之内 / 屏幕之外">
+      <div class="split-pill">⟷ 拖动推开</div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: 落地 · 两日杀青与三大攻坚 -->
+  <section class="slide-layer" data-scene="6">
+    <div class="full-col">
+      <div class="s6-top">
+        <div>
+          <div class="kicker"><span class="kicker-dot"></span>06 · 创作落地与三大攻坚</div>
+          <h2 class="b-title" style="margin-top:6px">两天五处实景，把想法拍进现实</h2>
+        </div>
+        <div class="s6-stats">
+          <div class="s6-stat"><div class="n">11.29–30</div><div class="l">2天先室内后外景杀青</div></div>
+          <div class="s6-stat"><div class="n">3 件套</div><div class="l">手机 · 三脚架 · 电脑</div></div>
+          <div class="s6-stat"><div class="n">9分20秒</div><div class="l">正片 + 2分花絮 + 5剧照</div></div>
+        </div>
+      </div>
+
+      <div class="s6-bottom">
+        <div class="chal-col">
+          <div class="c-num">难题 01 · 场地协调</div>
+          <h3>课余错峰 · 零干扰实拍</h3>
+          <p>宿舍与教室受作息与课程限制，团队提前沟通室友与同学，精准错峰走戏拍摄并即时回看补漏，两天高效完成全校内5处实景。</p>
+        </div>
+        <div class="chal-col">
+          <div class="c-num">难题 02 · 表演情绪</div>
+          <h3>真实代入 · 告别朗诵腔</h3>
+          <p>初期教室冲突戏生硬，全员分享各自熬夜刷手机耽误正事的真实经历，改用生活化语气反复走戏，让争吵与和解自然落地。</p>
+        </div>
+        <div class="chal-col">
+          <div class="c-num">难题 03 · 10分钟控时</div>
+          <h3>蒙太奇 + 10条冷暖旁白</h3>
+          <p>剪辑精简冗余过场，用蒙太奇叠加 <strong>OS-01至OS-10</strong> 旁白（前四条偏冷沉、后六条转暖明亮），节奏紧凑干净。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7: 共创 · 七位计科学子 -->
+  <section class="slide-layer" data-scene="7">
+    <div class="full-col">
+      <div class="s7-head">
+        <div class="kicker"><span class="kicker-dot" style="background:#1B4BD1"></span>07 · 信息科学与技术学院 · 计算机科学与技术专业</div>
+        <h2 class="b-title" style="margin-top:8px">七人全员共创：戏里是实践队，戏外是剧组</h2>
+      </div>
+      <div id="team-grid"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 8: 终章 · 走出屏幕之外 -->
+  <section class="slide-layer" data-scene="8">
+    <div class="finale-box">
+      <div class="finale-kicker">《思想政治理论实践课》微电影结课汇报</div>
+      <h1 class="finale-h1">走出屏幕之外</h1>
+      <div class="finale-sub">青春自有答案 · 中国梦 · 学子情</div>
+      <div class="finale-quote">
+        “屏幕之外，有风，有光，有并肩走的伙伴。<br />
+        青春没有标准答案，但脚下的路，就是答案。”
+      </div>
+      <div class="finale-credits">
+        指导教师：姚晓红 ｜ 马克思主义学院<br />
+        组长：马鹏凯 ｜ 成员：何仕 · 王龙豪 · 刘灏彬 · 李硕康 · 李壹洋 · 杨振东<br />
+        信息科学与技术学院 · 计算机科学与技术专业
+      </div>
+      <button id="btn-replay" class="bauhaus-btn" style="margin-top:6px">↻ 返回序幕</button>
+    </div>
+  </section>
+
+  <!-- PRESENTER SPEAKING CUE (PRESS N / T) -->
+  <div id="presenter-cue">
+    <span id="cue-clock">00:00 / 03:00</span>
+    <span id="cue-text"></span>
+  </div>
+
+  <!-- WHISPER-QUIET CONTROLS & ESCALATING COUNTER -->
+  <div id="micro-hud" class="hidden">
+    <button id="btn-prev" class="m-btn" title="上一幕 (←)">←</button>
+    <button id="btn-next" class="m-btn" title="下一幕 (→)">→</button>
+    <button id="btn-auto" class="m-btn" title="3分钟自动播放 (A)">自动</button>
+    <button id="btn-mute" class="m-btn" title="音效开关 (M)">音效</button>
+    <button id="btn-cue" class="m-btn" title="演讲提词器 (N/T)">提词</button>
+    <button id="btn-fs" class="m-btn" title="全屏 (F)">全屏</button>
+  </div>
+  <div id="meta-counter">1</div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <script>
+(function(){'use strict';const SCENES = [
+  {
+    id: 0,
+    code: '01',
+    counter: '1',
+    label: '序幕 · 无聊PPT',
+    duration: 12,
+    cue: '【0:00–0:12】老师同学们好，今天汇报思政微电影《走出屏幕之外》……（停半秒按翻页键，触发 Keynote 蓝框撕开封面！）'
+  },
+  {
+    id: 1,
+    code: '02',
+    counter: '18',
+    label: '场一 · 指尖的齿轮',
+    duration: 20,
+    cue: '【0:12–0:32】男主林远深陷短视频流，像被咬合的齿轮拖着走——早八闹钟响三遍、吃饭走路都在刷，直到清理内存误删了全队3天拍的植被素材。'
+  },
+  {
+    id: 2,
+    code: '03',
+    counter: '142',
+    label: '场二 · 满电与关机',
+    duration: 22,
+    cue: '【0:32–0:54】教室例会真相暴露，142份原始素材全选清空——晓宇情绪爆发、子琪发颤、浩然收起笑意、苏晴冷静下通牒。手机100%满电，人却关机了。'
+  },
+  {
+    id: 3,
+    code: '04',
+    counter: '143',
+    label: '场三 · 隔着一层框',
+    duration: 20,
+    cue: '【0:54–1:14】长椅上室友陈明递来一瓶水：“敢不敢断网一下午？”（按 E 或点按钮封存手机）林远把手机锁进抽屉，撕开隔在人与人之间的蓝色屏幕框。'
+  },
+  {
+    id: 4,
+    code: '05',
+    counter: '308',
+    label: '场四 · 蹲下来看草木',
+    duration: 24,
+    cue: '【1:14–1:38】全员手机入袋分东西两组补测。林远蹲地逐株标注坐标，凭昨晚研读的图鉴发现漏拍的附地菜，并标记3处豚草群落报后勤清理，用行动破冰。'
+  },
+  {
+    id: 5,
+    code: '06',
+    counter: '1,024',
+    label: '场五 · 推开那道线',
+    duration: 24,
+    cue: '【1:38–2:02】（左右拖动中轴线对比！）左屏是刷不完的孤岛，右屏是有风有光的夕阳林荫道。迷茫是躺着想出来的，浮躁也是刷出来的。'
+  },
+  {
+    id: 6,
+    code: '07',
+    counter: '560',
+    label: '落地 · 两日杀青与攻坚',
+    duration: 22,
+    cue: '【2:02–2:24】11月29–30日两天、手机+三脚架+电脑三件套走遍校内5处实景，拍出9分20秒正片+2分花絮+5工作照，错峰、代入、蒙太奇攻克三大难题。'
+  },
+  {
+    id: 7,
+    code: '08',
+    counter: '7',
+    label: '共创 · 七位计科学子',
+    duration: 18,
+    cue: '【2:24–2:42】信息科学与技术学院计科7人戏里戏外全员共创（鼠标划过卡片亮起蓝色选框与个人动态徽章），覆盖策划、剧本、拍摄、后期全流程。'
+  },
+  {
+    id: 8,
+    code: '09',
+    counter: '∞',
+    label: '终章 · 青春自有答案',
+    duration: 18,
+    cue: '【2:42–3:00】屏幕之外，有风，有光，有并肩走的伙伴。青春没有标准答案，但脚下的路，就是答案。感谢姚晓红老师指导与各位同学聆听！'
+  }
+];
+
+const TEAM = [
+  { name: '马鹏凯', tag: '组长 · 男主', role: '总规划 · 剧本创作', cast: '饰 林远（素材整理）', color: '#E0442B', motif: 'star' },
+  { name: '何仕', tag: '幕后核心', role: '主摄影 · 分场 · 剪辑', cast: '镜头调度与成片导出', color: '#1B4BD1', motif: 'aperture' },
+  { name: '王龙豪', tag: '男二 · 统筹', role: '现场场记 · 道具场地', cast: '饰 陈明（室友挚友）', color: '#F2B705', motif: 'clapper' },
+  { name: '刘灏彬', tag: '女一 · 纪实', role: '精彩花絮 · 5张工作照', cast: '饰 苏晴（实践队长）', color: '#1F7A63', motif: 'frame' },
+  { name: '李硕康', tag: '数据担当', role: '拍摄素材分类与备份', cast: '饰 晓宇（数据担当）', color: '#D95D39', motif: 'bars' },
+  { name: '李壹洋', tag: '视觉后期', role: '冷暖调色 · 字幕制作', cast: '饰 子琪（图鉴担当）', color: '#5E4B9E', motif: 'palette' },
+  { name: '杨振东', tag: '声音设计', role: '配乐选配 · 音效合成', cast: '饰 浩然（气氛担当）', color: '#2678A6', motif: 'wave' }
+];// Crisp tactile Web Audio synthesizer — calibrated for live classroom speaking
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.padGain = null;
+    this.padFilter = null;
+    this.oscs = [];
+    this.muted = false;
+    this.ready = false;
+    this.scene = 0;
+  }
+
+  init() {
+    if (this.ready) {
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.2;
+    this.master.connect(this.ctx.destination);
+
+    this.padFilter = this.ctx.createBiquadFilter();
+    this.padFilter.type = 'lowpass';
+    this.padFilter.frequency.value = 480;
+    this.padGain = this.ctx.createGain();
+    this.padGain.gain.value = 0.0001;
+    this.padFilter.connect(this.padGain);
+    this.padGain.connect(this.master);
+
+    [130.81, 196.0, 246.94].forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      o.type = i === 1 ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      const g = this.ctx.createGain();
+      g.gain.value = i === 0 ? 0.34 : 0.16;
+      o.connect(g);
+      g.connect(this.padFilter);
+      o.start();
+      this.oscs.push(o);
+    });
+    this.ready = true;
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.2, this.ctx.currentTime, 0.06);
+    }
+    return this.muted;
+  }
+
+  note(freq, dur = 0.45, vol = 0.22, type = 'sine', delay = 0, cutoff = 2200) {
+    if (!this.ready || this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const flt = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(cutoff, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(flt); flt.connect(g); g.connect(this.master);
+    o.start(now); o.stop(now + dur + 0.03);
+  }
+
+  playPaperTear() {
+    if (!this.ready || this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const len = Math.floor(this.ctx.sampleRate * 0.28);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1400, now);
+    bp.frequency.exponentialRampToValueAtTime(3400, now + 0.25);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    src.connect(bp); bp.connect(g); g.connect(this.master);
+    src.start(now);
+    // Snappy Keynote pop
+    this.note(523.25, 0.2, 0.16, 'triangle', 0.02);
+    this.note(783.99, 0.35, 0.14, 'sine', 0.08);
+  }
+
+  playCollapse() {
+    if (!this.ready || this.muted || !this.ctx) return;
+    // Tactile cascading clatter then dead silence
+    for (let i = 0; i < 9; i++) {
+      this.note(180 + Math.random() * 260, 0.12, 0.12, 'triangle', i * 0.045, 900);
+    }
+    this.note(72, 0.65, 0.35, 'sine', 0.05, 220);
+  }
+
+  playUnlockWarm() {
+    if (!this.ready || this.muted || !this.ctx) return;
+    [261.63, 329.63, 392.0, 493.88, 587.33].forEach((f, i) => {
+      this.note(f, 1.4, 0.12, 'sine', i * 0.075, 2600);
+    });
+  }
+
+  setSplit(ratio) {
+    if (!this.ready || !this.padFilter || !this.ctx) return;
+    const warm = 1 - Math.max(0, Math.min(1, ratio));
+    this.padFilter.frequency.setTargetAtTime(240 + warm * 1500, this.ctx.currentTime, 0.1);
+  }
+
+  enterScene(idx, prev) {
+    this.scene = idx;
+    if (!this.ready || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const chords = [
+      { f: [130.8, 196.0, 246.9], g: 0.0001, c: 220 }, // 0: Boring white PPT (silent)
+      { f: [146.8, 220.0, 261.6], g: 0.18, c: 760 },   // 1: Marigold gears (playful mechanical)
+      { f: [110.0, 130.8, 164.8], g: 0.03, c: 190 },   // 2: 142 collapse -> dead silence!
+      { f: [174.6, 220.0, 261.6], g: 0.2, c: 880 },    // 3: Blush/Cobalt bench turning point
+      { f: [196.0, 246.9, 329.6], g: 0.22, c: 1250 },  // 4: Botanical print afternoon
+      { f: [130.8, 196.0, 246.9], g: 0.24, c: 1000 },  // 5: Split world
+      { f: [146.8, 220.0, 293.7], g: 0.2, c: 1100 },   // 6: 2-day route & challenges
+      { f: [174.6, 261.6, 329.6], g: 0.22, c: 1300 },  // 7: 7 teammates
+      { f: [130.8, 196.0, 293.7], g: 0.28, c: 1600 }   // 8: Sunset poster finale
+    ];
+    const p = chords[idx] || chords[0];
+    this.oscs.forEach((o, i) => o.frequency.setTargetAtTime(p.f[i], now, 0.45));
+    this.padGain.gain.setTargetAtTime(p.g, now, 0.45);
+    this.padFilter.frequency.setTargetAtTime(p.c, now, 0.45);
+
+    if (prev === 0 && idx === 1) this.playPaperTear();
+    else if (idx === 2) this.playCollapse();
+    else if (idx === 4) [392, 493.9, 587.3, 784].forEach((f, i) => this.note(f, 0.7, 0.08, 'sine', i * 0.08));
+    else if (idx === 8) [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => this.note(f, 2.2, 0.09, 'sine', i * 0.1));
+    else if (idx > 0) this.note(p.f[2] * 2, 0.32, 0.07, 'triangle', 0, 1800);
+  }
+}// Bauhaus Risograph + Keynote-Meta Kinetic 2D Canvas Engine (60fps on ANY PC, zero WebGL lag!)
+
+function createPaperGrainCanvas() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(256, 256);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = 215 + Math.floor(Math.random() * 40);
+    d[i] = n;
+    d[i + 1] = n - 2;
+    d[i + 2] = n - 6;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  // Add subtle paper fibers
+  ctx.strokeStyle = 'rgba(120, 105, 85, 0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 45; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() - 0.5) * 18, y + (Math.random() - 0.5) * 18);
+    ctx.stroke();
+  }
+  return c;
+}
+
+// Signature Keynote Blue Selection Bounding Box with 8 crisp white square handles
+function drawSelectionBox(ctx, x, y, w, h, tag = '', dashed = false) {
+  ctx.save();
+  ctx.strokeStyle = '#0A84FF';
+  ctx.lineWidth = 2;
+  if (dashed) ctx.setLineDash([6, 4]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
+
+  // 8 crisp white handles with blue border
+  const hs = 8;
+  const pts = [
+    [x, y], [x + w / 2, y], [x + w, y],
+    [x, y + h / 2], [x + w, y + h / 2],
+    [x, y + h], [x + w / 2, y + h], [x + w, y + h]
+  ];
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#0A84FF';
+  ctx.lineWidth = 1.8;
+  for (const [px, py] of pts) {
+    ctx.fillRect(px - hs / 2, py - hs / 2, hs, hs);
+    ctx.strokeRect(px - hs / 2, py - hs / 2, hs, hs);
+  }
+
+  // Optional Keynote floating blue dimension / label tag
+  if (tag) {
+    ctx.font = '600 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const tw = ctx.measureText(tag).width + 16;
+    const tx = x;
+    const ty = y - 26;
+    ctx.fillStyle = '#0A84FF';
+    ctx.beginPath();
+    ctx.roundRect(tx, ty, tw, 20, 4);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, tx + 8, ty + 10.5);
+  }
+  ctx.restore();
+}
+
+// True geometric Bauhaus interlocking gear (inspired by mid-century print & The Last Boring Slide!)
+function drawBauhausGear(ctx, cx, cy, outerR, teeth, angle, colors) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  const innerR = outerR * 0.82;
+  const step = (Math.PI * 2) / teeth;
+
+  // Outer toothed wheel
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.22;
+    const a2 = a0 + step * 0.42;
+    const a3 = a0 + step * 0.72;
+    const a4 = a0 + step * 0.92;
+    if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+    ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+    ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+    ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+    ctx.lineTo(Math.cos(a4) * innerR, Math.sin(a4) * innerR);
+  }
+  ctx.closePath();
+  ctx.fillStyle = colors.rim;
+  ctx.fill();
+
+  // Split Bauhaus face disc
+  const discR = innerR * 0.82;
+  ctx.beginPath();
+  ctx.arc(0, 0, discR, 0, Math.PI);
+  ctx.fillStyle = colors.halfA;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, discR, Math.PI, Math.PI * 2);
+  ctx.fillStyle = colors.halfB;
+  ctx.fill();
+
+  // Concentric geometric pins (for larger wheels)
+  if (colors.dots) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rx = Math.cos(a) * discR * 0.65;
+      const ry = Math.sin(a) * discR * 0.65;
+      ctx.beginPath();
+      ctx.arc(rx, ry, outerR * 0.085, 0, Math.PI * 2);
+      ctx.fillStyle = colors.dotRing;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rx, ry, outerR * 0.036, 0, Math.PI * 2);
+      ctx.fillStyle = '#141311';
+      ctx.fill();
+    }
+  }
+
+  // Center axle hub
+  ctx.beginPath();
+  ctx.arc(0, 0, outerR * 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = colors.hub;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, outerR * 0.09, 0, Math.PI * 2);
+  ctx.fillStyle = '#F7F2E6';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+class BauhausStage {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.scene = 0;
+    this.sceneTime = 0;
+    this.globalTime = 0;
+    this.splitRatio = 0.5;
+    this.targetSplitRatio = 0.38;
+    this.draggingSplit = false;
+    this.phoneLocked = false;
+    this.lockProgress = 0;
+
+    this.grainCanvas = createPaperGrainCanvas();
+    this.grainPattern = null;
+
+    // Scene 2: 142 rigid-body tiles
+    this.tiles142 = [];
+    this.initScene2Tiles();
+
+    // Scene 3: Paper confetti particles on unlock
+    this.confetti = [];
+    this.initScene3Confetti();
+
+    // Scene 5 & 8: Wind-swept print leaves
+    this.leaves = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: 6 + (i % 5) * 3,
+      speed: 0.04 + Math.random() * 0.07,
+      phase: Math.random() * Math.PI * 2,
+      color: ['#E0442B', '#F2B705', '#1F7A63', '#141311'][i % 4]
+    }));
+
+    this.resize(this.w, this.h);
+  }
+
+  resize(w, h) {
+    this.w = w;
+    this.h = h;
+    this.canvas.width = Math.floor(w * this.dpr);
+    this.canvas.height = Math.floor(h * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.grainPattern = this.ctx.createPattern(this.grainCanvas, 'repeat');
+    this.layoutScene2Tiles();
+  }
+
+  initScene2Tiles() {
+    this.tiles142 = [];
+    for (let i = 0; i < 142; i++) {
+      this.tiles142.push({
+        i,
+        gx: 0, gy: 0, x: 0, y: 0, vx: 0, vy: 0,
+        rot: 0, vrot: 0,
+        color: i === 18 || i === 64 || i === 112 ? '#E0442B' : (i % 3 === 0 ? '#1F7A63' : (i % 2 === 0 ? '#F6F2E9' : '#D5E8DE')),
+        delay: (i % 14) * 0.018 + Math.floor(i / 14) * 0.025,
+        fallen: false
+      });
+    }
+  }
+
+  layoutScene2Tiles() {
+    const cols = 14;
+    const rows = Math.ceil(142 / cols);
+    const areaX = this.w * 0.50;
+    const areaW = this.w * 0.44;
+    const areaY = this.h * 0.14;
+    const areaH = this.h * 0.64;
+    const gap = 6;
+    const tw = (areaW - gap * (cols - 1)) / cols;
+    const th = (areaH - gap * (rows - 1)) / rows;
+    this.tileW = tw;
+    this.tileH = th;
+
+    this.tiles142.forEach((t, idx) => {
+      const c = idx % cols;
+      const r = Math.floor(idx / cols);
+      t.gx = areaX + c * (tw + gap);
+      t.gy = areaY + r * (th + gap);
+      if (!t.fallen) {
+        t.x = t.gx;
+        t.y = t.gy;
+        t.rot = 0;
+      }
+    });
+  }
+
+  resetScene2() {
+    this.layoutScene2Tiles();
+    this.tiles142.forEach((t) => {
+      t.x = t.gx;
+      t.y = t.gy;
+      t.vx = (Math.random() - 0.5) * 190;
+      t.vy = -60 - Math.random() * 140;
+      t.rot = 0;
+      t.vrot = (Math.random() - 0.5) * 7.5;
+      t.fallen = false;
+    });
+  }
+
+  initScene3Confetti() {
+    const cols = ['#E0442B', '#F2B705', '#1B4BD1', '#1F7A63', '#F6F2E9', '#141311'];
+    this.confetti = Array.from({ length: 64 }, (_, i) => ({
+      angle: (i / 64) * Math.PI * 2 + Math.random() * 0.3,
+      speed: 90 + Math.random() * 260,
+      size: 7 + Math.random() * 11,
+      rotSpeed: (Math.random() - 0.5) * 8,
+      color: cols[i % cols.length],
+      shape: i % 3
+    }));
+  }
+
+  setScene(idx) {
+    this.scene = idx;
+    this.sceneTime = 0;
+    if (idx === 2) this.resetScene2();
+    if (idx === 3) {
+      this.phoneLocked = false;
+      this.lockProgress = 0;
+    }
+    if (idx === 5) {
+      this.splitRatio = 0.55;
+      this.targetSplitRatio = 0.36;
+    }
+  }
+
+  triggerLock() {
+    this.phoneLocked = true;
+  }
+
+  setSplitRatio(r) {
+    this.targetSplitRatio = Math.max(0.08, Math.min(0.92, r));
+    if (this.draggingSplit) this.splitRatio = this.targetSplitRatio;
+  }
+
+  drawPaperGrainOverlay(alpha = 0.065) {
+    if (!this.grainPattern) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.grainPattern;
+    ctx.fillRect(0, 0, this.w, this.h);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 1: 指尖的齿轮 (Marigold Risograph Paper + Meshing Bauhaus Gears + Infinite Tape)
+  // =========================================================================
+  renderScene1(t) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+
+    // Warm Marigold-Yellow Risograph cardstock base
+    ctx.fillStyle = '#F2BE32';
+    ctx.fillRect(0, 0, w, h);
+
+    // Bold painterly ink-black architectural horizon ground at bottom
+    ctx.fillStyle = '#141311';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.86);
+    ctx.lineTo(w * 0.42, h * 0.845);
+    ctx.lineTo(w, h * 0.87);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Decorative vermilion geometric print block behind right mechanism
+    ctx.fillStyle = '#E0442B';
+    ctx.fillRect(w * 0.52, h * 0.11, w * 0.40, h * 0.72);
+
+    // Nested Mint-Teal Risograph Inner Stage Card (like The Last Boring Slide's nested cards!)
+    const cardX = w * 0.545;
+    const cardY = h * 0.145;
+    const cardW = w * 0.39;
+    const cardH = h * 0.64;
+
+    ctx.fillStyle = '#8FD0BA';
+    ctx.fillRect(cardX, cardY, cardW, cardH);
+
+    // Clip gears & endless video conveyor belt cleanly inside the nested card
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cardX, cardY, cardW, cardH);
+    ctx.clip();
+
+    // Subtle geometric print grid lines inside mint stage
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = cardX; x < cardX + cardW; x += 36) {
+      ctx.beginPath(); ctx.moveTo(x, cardY); ctx.lineTo(x, cardY + cardH); ctx.stroke();
+    }
+
+    // Conveyor belt of endless short-video paper frames moving UPWARD continuously!
+    const beltX = cardX + cardW * 0.68;
+    const beltW = cardW * 0.27;
+    ctx.fillStyle = '#141311';
+    ctx.fillRect(beltX - 7, cardY, beltW + 14, cardH);
+
+    const frameH = 92;
+    const scroll = (t * 88) % (frameH + 14);
+    const captions = ['早八闹钟 × 3', '上课刷一条', '食堂继续刷', '走路盯屏幕', '清理内存…', '误点确认删除'];
+    for (let i = -1; i < 7; i++) {
+      const fy = cardY + i * (frameH + 14) - scroll;
+      const idx = ((Math.floor((t * 88) / (frameH + 14)) + i) % captions.length + captions.length) % captions.length;
+      ctx.fillStyle = idx === 5 ? '#E0442B' : '#F7F2E6';
+      ctx.fillRect(beltX, fy, beltW, frameH);
+
+      // Minimal Bauhaus play triangle & swipe bars
+      ctx.fillStyle = idx === 5 ? '#F7F2E6' : '#1B4BD1';
+      ctx.beginPath();
+      ctx.moveTo(beltX + 16, fy + 24);
+      ctx.lineTo(beltX + 16, fy + 48);
+      ctx.lineTo(beltX + 36, fy + 36);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = idx === 5 ? '#FFFFFF' : '#141311';
+      ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(captions[idx], beltX + 12, fy + 74);
+    }
+
+    // Three True-Meshing Bauhaus Gears driving the conveyor!
+    const g1R = Math.min(cardW, cardH) * 0.235;
+    const g2R = g1R * 0.54;
+    const g1x = cardX + cardW * 0.23;
+    const g1y = cardY + cardH * 0.62;
+    const g2x = g1x + (g1R + g2R) * 0.78;
+    const g2y = g1y - (g1R + g2R) * 0.52;
+
+    // Connecting drive rod
+    ctx.strokeStyle = '#141311';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(g1x, g1y);
+    ctx.lineTo(g2x, g2y);
+    ctx.lineTo(beltX - 8, g2y);
+    ctx.stroke();
+
+    drawBauhausGear(ctx, g1x, g1y, g1R, 18, t * 0.75, {
+      rim: '#141311', halfA: '#E0442B', halfB: '#F7F2E6', hub: '#1B4BD1', dots: true, dotRing: '#F2B705'
+    });
+    drawBauhausGear(ctx, g2x, g2y, g2R, 12, -t * 1.125 + 0.25, {
+      rim: '#1B4BD1', halfA: '#F2B705', halfB: '#E0442B', hub: '#141311', dots: false
+    });
+
+    // Bottom mechanical conveyor rollers (just like step_56_shot_1!)
+    for (let i = 0; i < 6; i++) {
+      const rx = cardX + 28 + i * 38;
+      const ry = cardY + cardH - 24;
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(t * 2.1);
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fillStyle = '#141311'; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI); ctx.fillStyle = '#F2B705'; ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Signature Keynote Blue Selection Handles framing the entire nested stage!
+    drawSelectionBox(ctx, cardX, cardY, cardW, cardH, '07:38 · 无限循环中');
+
+    this.drawPaperGrainOverlay(0.075);
+  }
+
+  // =========================================================================
+  // SCENE 2: 满电与关机 (142 Tiles Select-All Delete -> Physical Collapse -> 100% Ink-Black Stage)
+  // =========================================================================
+  renderScene2(t, dt) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+    const st = this.sceneTime;
+
+    // Background snaps dramatically from calm Mint-Teal paper -> Stark Ink-Black at collapse moment (t = 1.05s)!
+    const collapsed = st > 1.05;
+    ctx.fillStyle = collapsed ? '#121316' : '#87CBB5';
+    ctx.fillRect(0, 0, w, h);
+
+    // Update rigid-body tile collapse physics
+    const floorY = h - 46;
+    if (collapsed) {
+      for (const tile of this.tiles142) {
+        if (st > 1.05 + tile.delay) {
+          tile.fallen = true;
+          tile.vy += 1550 * dt;
+          tile.x += tile.vx * dt;
+          tile.y += tile.vy * dt;
+          tile.rot += tile.vrot * dt;
+          if (tile.y > floorY - this.tileH) {
+            tile.y = floorY - this.tileH - (tile.i % 4) * 3;
+            tile.vy *= -0.22;
+            tile.vx *= 0.72;
+            tile.vrot *= 0.55;
+            if (Math.abs(tile.vy) < 18) tile.vy = 0;
+          }
+        }
+      }
+    }
+
+    // Draw the 142 botanical survey archive tiles
+    for (const tile of this.tiles142) {
+      ctx.save();
+      ctx.translate(tile.x + this.tileW / 2, tile.y + this.tileH / 2);
+      ctx.rotate(tile.rot);
+      ctx.fillStyle = collapsed && tile.fallen ? (tile.color === '#E0442B' ? '#E0442B' : '#2A2E35') : tile.color;
+      ctx.fillRect(-this.tileW / 2, -this.tileH / 2, this.tileW, this.tileH);
+      ctx.strokeStyle = collapsed ? 'rgba(255,255,255,0.08)' : 'rgba(20,19,17,0.18)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-this.tileW / 2, -this.tileH / 2, this.tileW, this.tileH);
+      ctx.restore();
+    }
+
+    // Before collapse (0.2s - 1.05s): Keynote blue marquee sweeps across all 142 tiles ("⌘A 全选 142 项")!
+    if (!collapsed) {
+      const p = Math.min(1, Math.max(0, (st - 0.15) / 0.72));
+      const bx = w * 0.495;
+      const by = h * 0.132;
+      const bw = w * 0.45 * p;
+      const bh = h * 0.655 * p;
+      if (p > 0.02) {
+        ctx.fillStyle = 'rgba(10, 132, 255, 0.12)';
+        ctx.fillRect(bx, by, bw, bh);
+        drawSelectionBox(ctx, bx, by, bw, bh, st > 0.82 ? '删除 142 项原始素材？' : '⌘A 已全选 142 项');
+      }
+    } else {
+      // AFTER COLLAPSE: Stark Monumental Bauhaus "100% 满电" Battery Monolith standing alone over rubble!
+      const appear = Math.min(1, (st - 1.15) / 0.55);
+      ctx.save();
+      ctx.globalAlpha = appear;
+      const cx = w * 0.72;
+      const cy = h * 0.40;
+      const bw = 186;
+      const bh = 310;
+
+      // Subtle cobalt/emerald Bauhaus poster frame behind battery
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx - bw / 2 - 22, cy - bh / 2 - 22, bw + 44, bh + 44);
+
+      // Battery cap & outer shell
+      ctx.fillStyle = '#F6F2E9';
+      ctx.fillRect(cx - 34, cy - bh / 2 - 18, 68, 16);
+      ctx.strokeStyle = '#F6F2E9';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh);
+
+      // Vivid Bauhaus emerald 100% full charge fill
+      ctx.fillStyle = '#22C55E';
+      ctx.fillRect(cx - bw / 2 + 12, cy - bh / 2 + 12, bw - 24, bh - 24);
+
+      // Stark black 100% typography inside battery
+      ctx.fillStyle = '#121316';
+      ctx.textAlign = 'center';
+      ctx.font = '900 54px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('100%', cx, cy + 8);
+      ctx.font = '700 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('电 量 已 满', cx, cy + 44);
+
+      // Chilling vermilion human flatline pulse right below
+      const fy = cy + bh / 2 + 46;
+      ctx.strokeStyle = '#E0442B';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const flat = Math.min(1, (st - 1.4) / 2.2);
+      for (let i = 0; i <= 80; i++) {
+        const nx = i / 80;
+        const x = cx - 140 + nx * 280;
+        const beat = Math.sin(nx * 16 - t * 3.5);
+        const y = fy - Math.pow(Math.max(0, beat), 14) * 34 * (1 - flat);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#E0442B';
+      ctx.font = '600 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('回收站为空 · 死寂声效', cx, fy + 28);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    this.drawPaperGrainOverlay(collapsed ? 0.04 : 0.075);
+  }
+
+  // =========================================================================
+  // SCENE 3: 隔着一层框 (Blush & Cobalt Split -> Lock Phone into Drawer -> Confetti Burst!)
+  // =========================================================================
+  renderScene3(t, dt) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+
+    if (!this.phoneLocked && this.sceneTime > 3.4) {
+      this.phoneLocked = true;
+    }
+    if (this.phoneLocked) {
+      this.lockProgress = Math.min(1, this.lockProgress + dt * 0.85);
+    }
+    const p = this.lockProgress;
+    const ease = p * p * (3 - 2 * p);
+
+    // Background warms smoothly from Blush-Coral + Cobalt split -> Sunlit Warm Cream!
+    ctx.fillStyle = '#F3C1B0';
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm cream sunlight flood spreading from right as phone locks away
+    ctx.fillStyle = '#F7F1E3';
+    ctx.fillRect(w * (1 - ease), 0, w * ease, h);
+
+    // Right architectural composition stage
+    const cx = w * 0.72;
+    const cy = h * 0.48;
+
+    // Cobalt blue geometric half-panel behind phone (fades as phone locks)
+    if (ease < 0.99) {
+      ctx.save();
+      ctx.globalAlpha = 1 - ease;
+      ctx.fillStyle = '#1B4BD1';
+      ctx.fillRect(w * 0.52, h * 0.14, w * 0.40, h * 0.68);
+      ctx.restore();
+    }
+
+    // Two Bauhaus character circles: Lin Yuan (Ink -> Gold) & Chen Ming (Marigold Sun)
+    const linX = cx - 120 + ease * 78;
+    const chenX = cx + 120 - ease * 62;
+    const orbY = cy - 115 + Math.sin(t * 1.8) * 6;
+
+    // Chen Ming warm marigold sun circle
+    ctx.beginPath();
+    ctx.arc(chenX, orbY, 44, 0, Math.PI * 2);
+    ctx.fillStyle = '#F2B705';
+    ctx.fill();
+    ctx.fillStyle = '#141311';
+    ctx.textAlign = 'center';
+    ctx.font = '700 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('陈明', chenX, orbY + 5);
+
+    // Lin Yuan circle warms from cold dark ink -> vermilion warm
+    ctx.beginPath();
+    ctx.arc(linX, orbY, 44, 0, Math.PI * 2);
+    ctx.fillStyle = ease > 0.5 ? '#E0442B' : '#141311';
+    ctx.fill();
+    ctx.fillStyle = '#F7F2E6';
+    ctx.fillText('林远', linX, orbY + 5);
+    ctx.textAlign = 'left';
+
+    // Bauhaus Geometric Desk Drawer (bottom right)
+    const drwW = 240, drwH = 84;
+    const drwX = cx - drwW / 2;
+    const drwY = cy + 95;
+
+    // Phone dropping smoothly INTO the drawer!
+    const phoneY = cy - 42 + ease * 145;
+    if (ease < 0.85) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(w * 0.48, 0, w * 0.52, drwY + 12);
+      ctx.clip();
+      const pw = 88, ph = 152;
+      ctx.fillStyle = '#141311';
+      ctx.beginPath();
+      ctx.roundRect(cx - pw / 2, phoneY - ph / 2, pw, ph, 10);
+      ctx.fill();
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(cx - pw / 2 + 8, phoneY - ph / 2 + 12, pw - 16, ph - 24);
+      // Keynote blue cage around phone before unlock
+      if (ease < 0.25) {
+        drawSelectionBox(ctx, cx - pw / 2 - 14, phoneY - ph / 2 - 14, pw + 28, ph + 28, '隔着一层屏幕');
+      }
+      ctx.restore();
+    }
+
+    // Drawer body & golden brass handle
+    ctx.fillStyle = '#141311';
+    ctx.fillRect(drwX, drwY, drwW, drwH);
+    ctx.fillStyle = '#F2B705';
+    ctx.fillRect(cx - 32, drwY + 34, 64, 10);
+    ctx.fillStyle = '#F7F2E6';
+    ctx.textAlign = 'center';
+    ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(ease > 0.65 ? '🔒 手机已锁入抽屉 · 断网一下午' : '书桌抽屉（点击封存）', cx, drwY + 68);
+    ctx.textAlign = 'left';
+
+    // Open Botanical Field Guide rising cleanly once phone is locked!
+    if (ease > 0.35) {
+      const bp = Math.min(1, (ease - 0.35) / 0.65);
+      ctx.save();
+      ctx.globalAlpha = bp;
+      const bx = cx - 125;
+      const by = cy - 45 + (1 - bp) * 35;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(bx, by, 250, 125);
+      ctx.strokeStyle = '#141311';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bx, by, 250, 125);
+      ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx, by + 125); ctx.stroke();
+
+      // Left page: Bauhaus blue 附地菜 emblem
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(bx + 62 + Math.cos(a) * 16, by + 62 + Math.sin(a) * 16, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#1B4BD1';
+        ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(bx + 62, by + 62, 6, 0, Math.PI * 2); ctx.fillStyle = '#F2B705'; ctx.fill();
+
+      // Right page: checklist ink bars
+      ctx.fillStyle = '#141311';
+      ctx.font = '800 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('校园植物图鉴', cx + 16, by + 36);
+      ctx.font = '500 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = '#1F7A63';
+      ctx.fillText('✓ 记牢附地菜特征', cx + 16, by + 66);
+      ctx.fillText('✓ 准备西草坪补测', cx + 16, by + 92);
+      ctx.restore();
+    }
+
+    // Risograph Confetti Burst when the blue Keynote cage shatters!
+    if (p > 0.05 && p < 0.98) {
+      const cp = p;
+      for (const cf of this.confetti) {
+        const fx = cx + Math.cos(cf.angle) * cf.speed * cp * 1.4;
+        const fy = cy - 20 + Math.sin(cf.angle) * cf.speed * cp * 1.1 + cp * cp * 120;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate(cf.rotSpeed * cp * 2);
+        ctx.globalAlpha = 1 - cp;
+        ctx.fillStyle = cf.color;
+        if (cf.shape === 0) ctx.fillRect(-cf.size / 2, -cf.size / 2, cf.size, cf.size * 0.6);
+        else if (cf.shape === 1) { ctx.beginPath(); ctx.arc(0, 0, cf.size * 0.45, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(0, -cf.size * 0.5); ctx.lineTo(cf.size * 0.5, cf.size * 0.5); ctx.lineTo(-cf.size * 0.5, cf.size * 0.5); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+
+    this.drawPaperGrainOverlay(0.075);
+  }
+
+  // =========================================================================
+  // SCENE 4: 蹲下来看草木 (Japanese Botanical Risograph Print + Drafting Ruler + 3 豚草 Markers)
+  // =========================================================================
+  renderScene4(t) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+    const grow = Math.min(1, this.sceneTime / 1.15);
+    const ease = 1 - Math.pow(1 - grow, 3);
+
+    // Warm archival cotton cream paper
+    ctx.fillStyle = '#F6F1E6';
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft mint-sage botanical print ground block on right
+    const rx = w * 0.52;
+    const rw = w * 0.42;
+    const ry = h * 0.11;
+    const rh = h * 0.74;
+    ctx.fillStyle = '#DCECE4';
+    ctx.fillRect(rx, ry, rw, rh);
+
+    // Crisp vertical botanical drafting ruler on far right edge (0cm - 15cm)
+    const rulerX = rx + rw - 38;
+    ctx.strokeStyle = '#173B2E';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(rulerX, ry + 20); ctx.lineTo(rulerX, ry + rh - 20); ctx.stroke();
+    ctx.fillStyle = '#173B2E';
+    ctx.font = '600 11px monospace';
+    for (let cm = 0; cm <= 15; cm++) {
+      const ty = ry + rh - 30 - (cm / 15) * (rh - 60);
+      const tick = cm % 5 === 0 ? 16 : 8;
+      ctx.beginPath(); ctx.moveTo(rulerX, ty); ctx.lineTo(rulerX + tick, ty); ctx.stroke();
+      if (cm % 5 === 0) ctx.fillText(`${cm}cm`, rulerX + 18, ty + 4);
+    }
+
+    // Botanical soil horizon band
+    ctx.fillStyle = '#173B2E';
+    ctx.fillRect(rx, ry + rh - 44, rw, 44);
+
+    // 3 Exquisite Mid-Century Risograph 附地菜 Botanical Stems Unfurling!
+    const stems = [
+      { ox: rx + rw * 0.36, h: rh * 0.56, sc: 1.15, sway: 0 },
+      { ox: rx + rw * 0.56, h: rh * 0.42, sc: 0.9, sway: 1.4 },
+      { ox: rx + rw * 0.21, h: rh * 0.36, sc: 0.8, sway: 2.5 }
+    ];
+    stems.forEach((s) => {
+      const baseY = ry + rh - 44;
+      const curH = s.h * ease;
+      const tipX = s.ox + Math.sin(t * 1.4 + s.sway) * 10;
+      const tipY = baseY - curH;
+
+      // Stem curve
+      ctx.strokeStyle = '#1F7A63';
+      ctx.lineWidth = 4 * s.sc;
+      ctx.beginPath();
+      ctx.moveTo(s.ox, baseY);
+      ctx.quadraticCurveTo(s.ox + 16, baseY - curH * 0.5, tipX, tipY);
+      ctx.stroke();
+
+      // Bold graphic print leaves
+      for (let l = 1; l <= 2; l++) {
+        const ly = baseY - curH * (l * 0.32);
+        const side = l % 2 === 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(s.ox + 6, ly);
+        ctx.rotate(side * 0.55);
+        ctx.fillStyle = '#1F7A63';
+        ctx.beginPath();
+        ctx.ellipse(side * 24 * s.sc, 0, 26 * s.sc, 10 * s.sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 5-petal Cobalt Blue 附地菜 blossom
+      if (ease > 0.35) {
+        const fp = Math.min(1, (ease - 0.35) / 0.65);
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2 - Math.PI / 2 + Math.sin(t + s.sway) * 0.05;
+          const pr = 19 * s.sc * fp;
+          ctx.beginPath();
+          ctx.arc(tipX + Math.cos(a) * pr, tipY + Math.sin(a) * pr, 13 * s.sc * fp, 0, Math.PI * 2);
+          ctx.fillStyle = '#1B4BD1';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 8 * s.sc * fp, 0, Math.PI * 2);
+        ctx.fillStyle = '#F2B705';
+        ctx.fill();
+      }
+    });
+
+    // Keynote Selection Frame highlighting the discovered hero 附地菜!
+    drawSelectionBox(ctx, rx + rw * 0.25, ry + rh * 0.22, rw * 0.25, rh * 0.24, '发现漏拍：附地菜');
+
+    // 3 Vermilion Survey Target Markers ("3处豚草群落 · 报后勤清理")
+    const beacons = [
+      { x: rx + rw * 0.72, y: ry + rh * 0.25, lbl: '豚草 #01' },
+      { x: rx + rw * 0.77, y: ry + rh * 0.52, lbl: '豚草 #02' },
+      { x: rx + rw * 0.68, y: ry + rh * 0.74, lbl: '豚草 #03' }
+    ];
+    beacons.forEach((b, idx) => {
+      const pulse = 1 + ((t * 0.8 + idx * 0.33) % 1) * 0.9;
+      ctx.strokeStyle = `rgba(224, 68, 43, ${1 - ((t * 0.8 + idx * 0.33) % 1)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 14 * pulse, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = '#E0442B';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(b.lbl, b.x + 14, b.y + 4);
+    });
+
+    this.drawPaperGrainOverlay(0.075);
+  }
+
+  // =========================================================================
+  // SCENE 5: 推开那道线 (Interactive Draggable Split-Poster: 屏幕之内 vs 屏幕之外!)
+  // =========================================================================
+  renderScene5(t, dt) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+
+    if (!this.draggingSplit) {
+      this.splitRatio += (this.targetSplitRatio - this.splitRatio) * 0.06;
+    }
+    const sx = Math.floor(w * this.splitRatio);
+
+    // --- LEFT POSTER: "屏幕之内" (Monochrome Ink-Black + Cold Blue Endless Feed Cage) ---
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, sx, h); ctx.clip();
+    ctx.fillStyle = '#121316';
+    ctx.fillRect(0, 0, w, h);
+
+    // Cold scrolling vertical notification bars
+    const scroll = (t * 95) % 120;
+    for (let col = 0; col < 5; col++) {
+      const cx = col * (w * 0.14) + 32;
+      for (let r = -1; r < 8; r++) {
+        const y = r * 120 - scroll + (col % 2) * 55;
+        ctx.fillStyle = col % 2 === 0 ? '#1B2233' : '#161B26';
+        ctx.fillRect(cx, y, w * 0.11, 96);
+        ctx.fillStyle = '#1B4BD1';
+        ctx.fillRect(cx, y, 4, 96);
+        if ((r + col) % 3 === 0) {
+          ctx.fillStyle = '#E0442B';
+          ctx.beginPath(); ctx.arc(cx + w * 0.11 - 14, y + 16, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    // Solitary hunched geometric silhouette trapped inside a blue Keynote cage
+    const px = w * 0.24, py = h * 0.48;
+    ctx.fillStyle = '#0B0D12';
+    ctx.fillRect(px - 68, py - 95, 136, 190);
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(px + 12, py - 8, 22, 34);
+    ctx.fillStyle = '#94A3B8';
+    ctx.beginPath(); ctx.arc(px - 8, py - 34, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(px - 26, py - 10, 36, 64, 12); ctx.fill();
+    drawSelectionBox(ctx, px - 68, py - 95, 136, 190, '屏幕之内 · 孤岛');
+    ctx.restore();
+
+    // --- RIGHT POSTER: "屏幕之外" (Radiant Golden-Hour Bauhaus Campus Avenue + 6 Striding Figures!) ---
+    ctx.save();
+    ctx.beginPath(); ctx.rect(sx, 0, w - sx, h); ctx.clip();
+
+    // Warm archival golden cream sky
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    sky.addColorStop(0, '#F7F1E1');
+    sky.addColorStop(1, '#F6D58E');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Monumental Risograph Vermilion-Gold Sun Disk
+    const sunX = w * 0.66;
+    const sunY = h * 0.40;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, Math.min(w, h) * 0.19, 0, Math.PI * 2);
+    ctx.fillStyle = '#E0442B';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, Math.min(w, h) * 0.135, 0, Math.PI * 2);
+    ctx.fillStyle = '#F2B705';
+    ctx.fill();
+
+    // Bold modernist diagonal avenue perspective stripes
+    const horY = h * 0.56;
+    ctx.fillStyle = '#1F7A63';
+    ctx.fillRect(0, horY, w, h - horY);
+
+    ctx.fillStyle = '#F2E7CF';
+    ctx.beginPath();
+    ctx.moveTo(sunX - 45, horY);
+    ctx.lineTo(sunX + 45, horY);
+    ctx.lineTo(w * 0.96, h);
+    ctx.lineTo(w * 0.28, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stylized geometric Bauhaus avenue trees along both sides of path
+    const treePairs = [0.16, 0.34, 0.56, 0.80];
+    treePairs.forEach((f, idx) => {
+      const ty = horY + f * (h - horY) * 0.45;
+      const spread = 95 + f * 360;
+      const rad = 22 + f * 48;
+      [-1, 1].forEach((side) => {
+        const tx = sunX + side * spread;
+        ctx.fillStyle = '#141311';
+        ctx.fillRect(tx - 4, ty - rad, 8, rad * 1.4);
+        ctx.beginPath();
+        ctx.arc(tx, ty - rad * 1.25, rad, 0, Math.PI * 2);
+        ctx.fillStyle = (idx + (side > 0 ? 1 : 0)) % 2 === 0 ? '#173B2E' : '#D98A2B';
+        ctx.fill();
+      });
+    });
+
+    // Six Stylized Modernist Figures walking shoulder-to-shoulder casting crisp long diagonal shadows!
+    const figColors = ['#141311', '#1B4BD1', '#E0442B', '#173B2E', '#5E4B9E', '#141311'];
+    for (let i = 0; i < 6; i++) {
+      const fx = sunX - 150 + i * 60;
+      const fy = horY + 95 + (i % 2) * 14;
+      const bob = Math.abs(Math.sin(t * 3.4 + i * 0.9)) * 6;
+
+      // Long sunset shadow stretching forward-left
+      ctx.fillStyle = 'rgba(20, 19, 17, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(fx - 12, fy + 44);
+      ctx.lineTo(fx + 12, fy + 44);
+      ctx.lineTo(fx - 48, fy + 122);
+      ctx.lineTo(fx - 76, fy + 122);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bauhaus figure (crisp head + geometric coat)
+      ctx.fillStyle = figColors[i];
+      ctx.beginPath(); ctx.arc(fx, fy - 24 - bob, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 14, fy - 8 - bob);
+      ctx.lineTo(fx + 14, fy - 8 - bob);
+      ctx.lineTo(fx + 18, fy + 44 - bob);
+      ctx.lineTo(fx - 18, fy + 44 - bob);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Wind-blown geometric print leaves drifting across sunset
+    for (const lf of this.leaves) {
+      const lx = ((lf.x + t * lf.speed) % 1.15) * w;
+      const ly = lf.y * h * 0.72 + Math.sin(t * 2 + lf.phase) * 18;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(t * 1.6 + lf.phase);
+      ctx.fillStyle = lf.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.size, lf.size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    this.drawPaperGrainOverlay(0.07);
+  }
+
+  // =========================================================================
+  // SCENE 6: 两日杀青与三大攻坚 (Bauhaus Metro Map of 5 Campus Locations + OS-01..OS-10 Spectrum)
+  // =========================================================================
+  renderScene6(t) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+
+    ctx.fillStyle = '#F4EFE4';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle architectural drafting dots
+    ctx.fillStyle = 'rgba(20, 19, 17, 0.12)';
+    for (let x = 40; x < w; x += 48) {
+      for (let y = 40; y < h; y += 48) {
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+
+    // Massimo Vignelli / Bauhaus Subway Route Map for 5 Campus Locations (Upper-Middle Band)
+    const yLine = h * 0.39;
+    const startX = w * 0.09;
+    const endX = w * 0.91;
+    const stations = [
+      { lbl: '01 学生宿舍', sub: '室内 · 场一', col: '#1B4BD1' },
+      { lbl: '02 教学楼空教室', sub: '室内 · 场二', col: '#E0442B' },
+      { lbl: '03 绿地旁长椅', sub: '外景 · 场三', col: '#F2B705' },
+      { lbl: '04 校园绿化步道', sub: '外景 · 场四', col: '#1F7A63' },
+      { lbl: '05 草坪树荫台阶', sub: '外景 · 场五', col: '#E0442B' }
+    ];
+
+    // Thick black route rail + animated golden progress track
+    ctx.strokeStyle = '#141311';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(startX, yLine); ctx.lineTo(endX, yLine); ctx.stroke();
+
+    const prog = Math.min(1, this.sceneTime / 1.4);
+    ctx.strokeStyle = '#F2B705';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(startX, yLine); ctx.lineTo(startX + (endX - startX) * prog, yLine); ctx.stroke();
+
+    // Traveling film dot
+    const dotX = startX + ((t * 0.18) % 1) * (endX - startX);
+    ctx.beginPath(); ctx.arc(dotX, yLine, 12, 0, Math.PI * 2); ctx.fillStyle = '#E0442B'; ctx.fill();
+
+    // Station nodes
+    stations.forEach((st, i) => {
+      const sx = startX + (i / (stations.length - 1)) * (endX - startX);
+      ctx.beginPath(); ctx.arc(sx, yLine, 15, 0, Math.PI * 2); ctx.fillStyle = '#F4EFE4'; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = st.col; ctx.stroke();
+
+      ctx.fillStyle = '#141311';
+      ctx.textAlign = 'center';
+      ctx.font = '800 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(st.lbl, sx, yLine - 28);
+      ctx.fillStyle = '#57534E';
+      ctx.font = '500 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(st.sub, sx, yLine + 34);
+    });
+    ctx.textAlign = 'left';
+
+    // Subtle 10-step OS-01 -> OS-10 Cold-to-Warm color spectrum ribbon above bottom cards
+    const specW = w * 0.82;
+    const specX = w * 0.09;
+    const specY = h * 0.51;
+    const segW = specW / 10;
+    const osCols = ['#1E3A8A', '#1D4ED8', '#2563EB', '#3B82F6', '#60A5FA', '#34D399', '#84CC16', '#EAB308', '#F59E0B', '#E0442B'];
+    osCols.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(specX + i * segW, specY, segW - 4, 8);
+    });
+
+    this.drawPaperGrainOverlay(0.07);
+  }
+
+  // =========================================================================
+  // SCENE 7: 七位计科学子的台前幕后 (Clean Archival Paper + Subtle Geometric Backdrop)
+  // =========================================================================
+  renderScene7(t) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+    ctx.fillStyle = '#F6F2E9';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle rotating Bauhaus architectural compass arc in upper-right corner
+    ctx.save();
+    ctx.translate(w * 0.88, h * 0.18);
+    ctx.rotate(t * 0.14);
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.1)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 120, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 1.4); ctx.strokeStyle = '#E0442B'; ctx.stroke();
+    ctx.restore();
+
+    // Accent color bar at left edge
+    ctx.fillStyle = '#141311';
+    ctx.fillRect(0, 0, 12, h);
+
+    this.drawPaperGrainOverlay(0.07);
+  }
+
+  // =========================================================================
+  // SCENE 8: 终章 — Golden-Hour Risograph Film Poster Finale
+  // =========================================================================
+  renderScene8(t) {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+
+    // Warm cream-to-marigold archival film poster backdrop
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#F7F1E3');
+    grad.addColorStop(0.58, '#F4D48D');
+    grad.addColorStop(1, '#E99B57');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Monumental rising Bauhaus sun arc behind centered title
+    const cx = w * 0.5;
+    const cy = h * 0.54;
+    const r = Math.min(w, h) * 0.36;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(224, 68, 43, 0.14)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(242, 183, 5, 0.22)';
+    ctx.fill();
+
+    // Minimal horizon ink bands ("脚下的路，就是答案")
+    ctx.fillStyle = '#141311';
+    ctx.fillRect(0, h - 18, w, 18);
+    ctx.fillStyle = '#E0442B';
+    ctx.fillRect(0, h - 24, w, 4);
+
+    // Gently drifting Risograph wind-leaves
+    for (const lf of this.leaves) {
+      const lx = ((lf.x + t * lf.speed * 0.7) % 1.15) * w;
+      const ly = lf.y * h * 0.85 + Math.sin(t * 1.5 + lf.phase) * 14;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(t * 1.2 + lf.phase);
+      ctx.globalAlpha = 0.65;
+      ctx.fillStyle = lf.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.size, lf.size * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    this.drawPaperGrainOverlay(0.08);
+  }
+
+  render(dt) {
+    const cdt = Math.min(dt, 0.05);
+    this.globalTime += cdt;
+    this.sceneTime += cdt;
+    const t = this.globalTime;
+
+    if (this.scene === 0) {
+      this.ctx.fillStyle = '#FFFFFF';
+      this.ctx.fillRect(0, 0, this.w, this.h);
+    } else if (this.scene === 1) this.renderScene1(t);
+    else if (this.scene === 2) this.renderScene2(t, cdt);
+    else if (this.scene === 3) this.renderScene3(t, cdt);
+    else if (this.scene === 4) this.renderScene4(t);
+    else if (this.scene === 5) this.renderScene5(t, cdt);
+    else if (this.scene === 6) this.renderScene6(t);
+    else if (this.scene === 7) this.renderScene7(t);
+    else if (this.scene === 8) this.renderScene8(t);
+  }
+}function makeBauhausEmblemSVG(motif, color) {
+  const svgs = {
+    star: `<svg viewBox="0 0 48 48" width="40" height="40"><rect x="4" y="4" width="40" height="40" fill="${color}"/><polygon points="24,10 28,20 38,20 30,26 33,36 24,30 15,36 18,26 10,20 20,20" fill="#F6F2E9"/></svg>`,
+    aperture: `<svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="20" fill="${color}"/><circle cx="24" cy="24" r="10" fill="#F6F2E9"/><circle cx="24" cy="24" r="5" fill="#141311"/></svg>`,
+    clapper: `<svg viewBox="0 0 48 48" width="40" height="40"><rect x="6" y="16" width="36" height="24" fill="#141311"/><polygon points="6,14 42,6 44,14 8,22" fill="${color}"/><line x1="16" y1="12" x2="18" y2="20" stroke="#141311" stroke-width="3"/><line x1="28" y1="9" x2="30" y2="17" stroke="#141311" stroke-width="3"/></svg>`,
+    frame: `<svg viewBox="0 0 48 48" width="40" height="40"><rect x="6" y="10" width="36" height="28" fill="none" stroke="${color}" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="#E0442B"/></svg>`,
+    bars: `<svg viewBox="0 0 48 48" width="40" height="40"><rect x="6" y="26" width="8" height="16" fill="#141311"/><rect x="20" y="16" width="8" height="26" fill="${color}"/><rect x="34" y="8" width="8" height="34" fill="#1B4BD1"/></svg>`,
+    palette: `<svg viewBox="0 0 48 48" width="40" height="40"><circle cx="18" cy="24" r="13" fill="#1B4BD1" opacity="0.88"/><circle cx="30" cy="24" r="13" fill="#F2B705" opacity="0.88"/><circle cx="24" cy="17" r="9" fill="${color}" opacity="0.9"/></svg>`,
+    wave: `<svg viewBox="0 0 48 48" width="40" height="40"><rect x="4" y="4" width="40" height="40" rx="20" fill="#141311"/><path d="M10 24 Q17 10 24 24 T38 24" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/></svg>`
+  };
+  return svgs[motif] || svgs.star;
+}
+
+function bootstrap() {
+  const canvas = document.getElementById('stage');
+  const stage = new BauhausStage(canvas);
+  const sound = new SoundEngine();
+
+  let current = 0;
+  let isTransitioning = false;
+  let lastNavAt = 0;
+  let autoPlay = false;
+  let autoTimer = null;
+  let showCue = false;
+  let clockStarted = false;
+  let startMs = 0;
+
+  const boringEl = document.getElementById('slide-boring');
+  const slides = Array.from(document.querySelectorAll('.slide-layer'));
+  const hudEl = document.getElementById('micro-hud');
+  const counterEl = document.getElementById('meta-counter');
+  const scene2El = document.querySelector('.slide-layer[data-scene="2"]');
+  const splitControl = document.getElementById('split-control');
+  const splitHandle = document.getElementById('split-handle');
+  const cueBar = document.getElementById('presenter-cue');
+  const cueClock = document.getElementById('cue-clock');
+  const cueText = document.getElementById('cue-text');
+  const progressFill = document.getElementById('progress-fill');
+
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnAuto = document.getElementById('btn-auto');
+  const btnMute = document.getElementById('btn-mute');
+  const btnCue = document.getElementById('btn-cue');
+  const btnFs = document.getElementById('btn-fs');
+  const btnLock = document.getElementById('btn-lock');
+  const btnReplay = document.getElementById('btn-replay');
+
+  // Populate 7-member Bauhaus Team Grid (Scene 7) with Keynote selection handles on hover!
+  const teamGrid = document.getElementById('team-grid');
+  if (teamGrid) {
+    teamGrid.innerHTML = '';
+    TEAM.forEach((m, idx) => {
+      const card = document.createElement('div');
+      card.className = 'bauhaus-member';
+      card.innerHTML = `
+        <div class="k-handles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="m-top">
+          <div class="m-emblem">${makeBauhausEmblemSVG(m.motif, m.color)}</div>
+          <div>
+            <div class="m-name">${m.name}</div>
+            <div class="m-tag">${m.tag}</div>
+          </div>
+        </div>
+        <div class="m-role">${m.role}</div>
+        <div class="m-cast" style="color:${m.color}">${m.cast}</div>
+      `;
+      card.addEventListener('mouseenter', () => {
+        sound.note(392 + idx * 55, 0.25, 0.06, 'triangle');
+      });
+      teamGrid.appendChild(card);
+    });
+
+    // 8th balanced Bauhaus colophon card for Instructor & Course
+    const mentor = document.createElement('div');
+    mentor.className = 'bauhaus-member mentor-card';
+    mentor.innerHTML = `
+      <div class="k-handles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="m-top">
+        <div class="m-emblem"><svg viewBox="0 0 48 48" width="40" height="40"><rect x="4" y="4" width="40" height="40" fill="#E0442B"/><circle cx="24" cy="24" r="12" fill="#F2B705"/><circle cx="24" cy="24" r="5" fill="#141311"/></svg></div>
+        <div>
+          <div class="m-name" style="color:#F6F2E9">姚晓红</div>
+          <div class="m-tag" style="color:#F2B705">指导教师</div>
+        </div>
+      </div>
+      <div class="m-role" style="color:#D6D3CD">马克思主义学院</div>
+      <div class="m-cast" style="color:#F6F2E9">《思想政治理论实践课》指导</div>
+    `;
+    teamGrid.appendChild(mentor);
+  }
+
+  function updateUI() {
+    const sc = SCENES[current];
+    counterEl.textContent = sc.counter;
+    cueText.textContent = sc.cue;
+    progressFill.style.width = `${(current / (SCENES.length - 1)) * 100}%`;
+    hudEl.classList.toggle('hidden', current === 0);
+    counterEl.classList.toggle('hidden', current === 0);
+    hudEl.classList.toggle('on-dark', current === 2);
+    counterEl.classList.toggle('on-dark', current === 2);
+    splitControl.classList.toggle('active', current === 5);
+  }
+
+  function applyDOM(target, prev, instant = false) {
+    if (prev === 0 && target === 1 && !instant) {
+      isTransitioning = true;
+      boringEl.classList.add('peeling');
+      setTimeout(() => {
+        boringEl.classList.remove('visible', 'peeling');
+        isTransitioning = false;
+      }, 620);
+    } else if (target === 0) {
+      boringEl.classList.remove('peeling');
+      boringEl.classList.add('visible');
+    } else {
+      boringEl.classList.remove('visible', 'peeling');
+    }
+
+    slides.forEach((s) => s.classList.toggle('active', Number(s.dataset.scene) === target));
+
+    if (scene2El) scene2El.classList.remove('collapsed-dark');
+    if (btnLock) {
+      btnLock.classList.remove('done');
+      btnLock.textContent = '🔒 封存手机 · 撕开蓝框（按 E）';
+    }
+  }
+
+  function scheduleAuto() {
+    clearTimeout(autoTimer);
+    if (!autoPlay) return;
+    if (current >= SCENES.length - 1) {
+      autoPlay = false;
+      btnAuto.classList.remove('active');
+      btnAuto.textContent = '自动';
+      return;
+    }
+    autoTimer = setTimeout(() => {
+      if (autoPlay && current < SCENES.length - 1) goTo(current + 1);
+    }, (SCENES[current].duration || 18) * 1000);
+  }
+
+  function goTo(target, instant = false) {
+    const now = performance.now();
+    if (!instant && now - lastNavAt < 180) return;
+    if (target < 0 || target >= SCENES.length) return;
+    if (!instant && target === current && current !== 0) return;
+    if (isTransitioning) return;
+    lastNavAt = now;
+
+    if (!instant) sound.init();
+    if (!clockStarted && target > 0) {
+      clockStarted = true;
+      startMs = performance.now();
+    }
+
+    const prev = current;
+    current = target;
+    stage.setScene(current);
+    if (!instant) sound.enterScene(current, prev);
+    applyDOM(current, prev, instant);
+    updateUI();
+    scheduleAuto();
+  }
+
+  function next() { if (current < SCENES.length - 1) goTo(current + 1); }
+  function prev() { if (current > 0) goTo(current - 1); }
+
+  function triggerLock() {
+    if (current !== 3) return;
+    sound.init();
+    if (!stage.phoneLocked) {
+      stage.triggerLock();
+      sound.playUnlockWarm();
+    }
+    if (btnLock) {
+      btnLock.classList.add('done');
+      btnLock.textContent = '✓ 已封存手机 · 翻开植物图鉴';
+    }
+  }
+
+  if (btnLock) btnLock.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); triggerLock(); });
+  if (btnReplay) btnReplay.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); clockStarted = false; goTo(0); });
+  boringEl.addEventListener('click', () => { if (current === 0) next(); });
+
+  // Interactive Scene 5 Draggable Split Handle
+  let dragging = false;
+  function updateSplit(clientX) {
+    const r = Math.max(0.08, Math.min(0.92, clientX / window.innerWidth));
+    stage.draggingSplit = true;
+    stage.setSplitRatio(r);
+    splitHandle.style.left = (r * 100).toFixed(2) + '%';
+    sound.setSplit(r);
+  }
+  splitHandle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    sound.init();
+    dragging = true;
+    splitHandle.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (dragging && current === 5) updateSplit(e.clientX);
+  });
+  window.addEventListener('pointerup', () => {
+    if (dragging) { dragging = false; stage.draggingSplit = false; }
+  });
+
+  // Minimal HUD Controls
+  btnPrev.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); prev(); });
+  btnNext.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); next(); });
+  btnAuto.addEventListener('click', (e) => {
+    e.stopPropagation(); e.currentTarget.blur(); sound.init();
+    autoPlay = !autoPlay;
+    btnAuto.classList.toggle('active', autoPlay);
+    btnAuto.textContent = autoPlay ? '暂停' : '自动';
+    if (autoPlay) { if (current === 0) goTo(1); else scheduleAuto(); }
+    else clearTimeout(autoTimer);
+  });
+  btnMute.addEventListener('click', (e) => {
+    e.stopPropagation(); e.currentTarget.blur(); sound.init();
+    const m = sound.toggleMute();
+    btnMute.textContent = m ? '静音' : '音效';
+  });
+  btnCue.addEventListener('click', (e) => {
+    e.stopPropagation(); e.currentTarget.blur();
+    showCue = !showCue;
+    cueBar.classList.toggle('visible', showCue);
+    btnCue.classList.toggle('active', showCue);
+  });
+  btnFs.addEventListener('click', (e) => {
+    e.stopPropagation(); e.currentTarget.blur();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  // Full Classroom Clicker & Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault(); next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+      e.preventDefault(); prev();
+    } else if (e.key === 'f' || e.key === 'F') btnFs.click();
+    else if (e.key === 'm' || e.key === 'M') btnMute.click();
+    else if (e.key === 'a' || e.key === 'A') btnAuto.click();
+    else if (e.key === 'n' || e.key === 'N' || e.key === 't' || e.key === 'T') btnCue.click();
+    else if (e.key === 'e' || e.key === 'E') triggerLock();
+    else if (e.key === '[' && current === 5) {
+      const r = Math.max(0.08, stage.splitRatio - 0.12);
+      stage.targetSplitRatio = r;
+      sound.setSplit(r);
+    } else if (e.key === ']' && current === 5) {
+      const r = Math.min(0.92, stage.splitRatio + 0.12);
+      stage.targetSplitRatio = r;
+      sound.setSplit(r);
+    } else if (e.key >= '1' && e.key <= '9') {
+      goTo(Number(e.key) - 1);
+    }
+  });
+
+  window.addEventListener('resize', () => stage.resize(window.innerWidth, window.innerHeight));
+
+  // Main 60fps Loop
+  let last = performance.now();
+  function tick(now) {
+    const dt = (now - last) / 1000;
+    last = now;
+    stage.render(dt);
+
+    // Sync Scene 2 typography color smoothly when background snaps to Ink-Black at t = 1.05s!
+    if (current === 2 && stage.sceneTime > 1.05 && scene2El && !scene2El.classList.contains('collapsed-dark')) {
+      scene2El.classList.add('collapsed-dark');
+    }
+
+    // Auto-update Scene 3 button once auto-lock triggers
+    if (current === 3 && stage.phoneLocked && btnLock && !btnLock.classList.contains('done')) {
+      btnLock.classList.add('done');
+      btnLock.textContent = '✓ 已封存手机 · 翻开植物图鉴';
+      sound.playUnlockWarm();
+    }
+
+    // Sync Scene 5 divider handle
+    if (current === 5 && !dragging) {
+      splitHandle.style.left = (stage.splitRatio * 100).toFixed(2) + '%';
+    }
+
+    if (clockStarted) {
+      const sec = Math.floor((now - startMs) / 1000);
+      cueClock.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')} / 03:00`;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // Optional ?scene=N query for instant scene preview/QA
+  const qs = new URLSearchParams(window.location.search);
+  const startScene = qs.has('scene') ? Math.max(0, Math.min(SCENES.length - 1, Number(qs.get('scene')) || 0)) : 0;
+  goTo(startScene, true);
+  requestAnimationFrame(tick);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap);
+else bootstrap();})();
+</script>
+</body>
+</html>
