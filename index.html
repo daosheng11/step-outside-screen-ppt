@@ -195,8 +195,9 @@
     /* =====================================================================
        PAGE 2 (SCENE 2): 角色·内容·对话·拍摄 + INTERACTIVE VIGNELLI METRO + 10-OS
        ===================================================================== */
-    .slide-layer[data-scene="2"] { padding: 4.2vh 4.4vw 6.2vh; }
+    .slide-layer[data-scene="2"] { padding: 4vh 4.4vw 5.8vh; }
     .full-col { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .slide-layer[data-scene="2"] .full-col { justify-content: center; gap: 30px; }
     .s2-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; padding: 0 1vw; }
     .s2-top .b-title { font-size: clamp(22px, 2.25vw, 31px); white-space: nowrap; }
     .s2-stats { display: flex; gap: 24px; flex-shrink: 0; }
@@ -204,7 +205,7 @@
     .s2-stat .n { font-size: clamp(20px, 2vw, 27px); font-weight: 900; color: var(--red); line-height: 1.1; }
     .s2-stat .l { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-    .metro-wrap { padding: 0 1vw; display: flex; flex-direction: column; gap: 10px; }
+    .metro-wrap { padding: 0 1vw; display: flex; flex-direction: column; gap: 11px; }
     .metro-track { position: relative; padding: 6px 0; }
     .metro-rail {
       position: absolute; left: 6%; right: 6%; top: 50%; height: 8px;
@@ -226,66 +227,66 @@
     }
     .slide-layer.active .metro-node { pointer-events: auto; }
     .metro-node:hover, .metro-node.active { transform: translateY(-3px); }
-    .mn-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .mn-name { font-size: 14px; font-weight: 800; color: var(--ink); }
     .mn-dot {
       width: 22px; height: 22px; border-radius: 50%;
       background: #F4EFE4; border: 5px solid var(--ink);
       transition: transform 0.2s ease, background 0.2s ease;
     }
     .metro-node.active .mn-dot { transform: scale(1.24); background: #FFFFFF; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35); }
-    .mn-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .mn-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
 
     #station-readout {
       display: flex; align-items: center; gap: 11px;
       background: #FFFFFF; border: 2px solid var(--ink);
-      padding: 7px 13px; font-size: 13px; color: var(--ink);
+      padding: 8px 14px; font-size: 13.5px; color: var(--ink);
       box-shadow: 4px 4px 0 rgba(20, 19, 17, 0.12);
     }
-    .sr-badge { color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 2px 8px; white-space: nowrap; }
+    .sr-badge { color: #FFFFFF; font-size: 11.5px; font-weight: 800; padding: 2px 9px; white-space: nowrap; }
     .sr-detail { color: var(--muted); }
 
-    .os-box { display: flex; flex-direction: column; gap: 6px; }
+    .os-box { display: flex; flex-direction: column; gap: 7px; }
     #os-spectrum { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
     .os-seg {
       all: unset; pointer-events: none; cursor: pointer;
-      height: 17px; display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.9); font-family: monospace; font-size: 10px; font-weight: 800;
+      height: 19px; display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.92); font-family: monospace; font-size: 10.5px; font-weight: 800;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .slide-layer.active .os-seg { pointer-events: auto; }
     .os-seg:hover, .os-seg.active { transform: scaleY(1.36); box-shadow: 0 0 0 2px #141311; z-index: 2; }
-    #os-quote { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 13.5px; color: var(--ink); }
-    .os-pill { font-family: var(--sans); font-size: 11px; font-weight: 800; color: #FFF; padding: 2px 8px; white-space: nowrap; }
+    #os-quote { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 14px; color: var(--ink); }
+    .os-pill { font-family: var(--sans); font-size: 11.5px; font-weight: 800; color: #FFF; padding: 2px 8px; white-space: nowrap; }
 
     /* 4-Column Craft Matrix (角色 / 内容 / 对话 / 拍摄方式) */
     .s2-matrix {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;
-      padding: 0 1vw 0.5vh;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      padding: 0 1vw;
     }
     .craft-card {
       background: #FFFFFF; border: 2px solid var(--ink); border-top: 5px solid var(--ink);
-      padding: 11px 13px;
+      padding: 13px 15px;
       box-shadow: 4px 4px 0 rgba(20, 19, 17, 0.1);
-      display: flex; flex-direction: column; gap: 5px;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .craft-card.c-red { border-top-color: var(--red); }
     .craft-card.c-blue { border-top-color: var(--cobalt); }
     .craft-card.c-gold { border-top-color: #D99B07; }
     .craft-card.c-green { border-top-color: var(--green); }
     .craft-tag { font-family: monospace; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; }
-    .craft-card h3 { font-size: 15.5px; font-weight: 900; color: var(--ink); }
-    .craft-card p { font-size: 12.6px; line-height: 1.52; color: #3F3D39; }
+    .craft-card h3 { font-size: 16.5px; font-weight: 900; color: var(--ink); }
+    .craft-card p { font-size: 13.6px; line-height: 1.56; color: #363430; }
 
     /* =====================================================================
        PAGE 3 (SCENE 3): 团队分工与职责矩阵 (8 ANIMATED BAUHAUS CARDS)
        ===================================================================== */
-    .slide-layer[data-scene="3"] .full-col { justify-content: center; gap: 36px; }
+    .slide-layer[data-scene="3"] .full-col { justify-content: center; gap: 34px; }
     .s3-head { padding: 0 2vw; max-width: 82%; }
     .s3-head .b-title { font-size: clamp(24px, 2.5vw, 35px); white-space: nowrap; }
     #team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 2vw 1vh; }
     .bauhaus-member {
       position: relative; pointer-events: none;
-      background: #FFFFFF; border: 2px solid #141311; padding: 14px 15px;
+      background: #FFFFFF; border: 2px solid #141311; padding: 16px 17px;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .bauhaus-member.mentor-card { background: #141311; border-color: #141311; }
@@ -320,7 +321,9 @@
     .em-bar3 { transform-origin: 38px 42px; animation: emBar 1.5s ease-in-out 0.5s infinite; }
     .em-orb1 { animation: emSlideL 3.2s ease-in-out infinite; }
     .em-orb2 { animation: emSlideR 3.2s ease-in-out infinite; }
-    .em-wave { stroke-dasharray: 48; animation: emWave 2.4s linear infinite; }
+    .em-eq1 { transform-box: fill-box; transform-origin: center; animation: emEq 1.3s ease-in-out infinite; }
+    .em-eq2 { transform-box: fill-box; transform-origin: center; animation: emEq 1.3s ease-in-out 0.2s infinite; }
+    .em-eq3 { transform-box: fill-box; transform-origin: center; animation: emEq 1.3s ease-in-out 0.4s infinite; }
 
     @keyframes emSpin { to { transform: rotate(360deg); } }
     @keyframes emPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.84); } }
@@ -329,24 +332,24 @@
     @keyframes emBar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
     @keyframes emSlideL { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
     @keyframes emSlideR { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
-    @keyframes emWave { 0% { stroke-dashoffset: 96; } 100% { stroke-dashoffset: 0; } }
+    @keyframes emEq { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
 
-    .m-top { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
-    .m-name { font-size: 18px; font-weight: 900; color: var(--ink); }
-    .m-tag { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .m-role { font-size: 13px; color: #3F3D39; line-height: 1.46; margin-bottom: 5px; }
-    .m-cast { font-size: 13px; font-weight: 800; }
+    .m-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .m-name { font-size: 18.5px; font-weight: 900; color: var(--ink); }
+    .m-tag { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .m-role { font-size: 13.6px; color: #363430; line-height: 1.5; margin-bottom: 6px; }
+    .m-cast { font-size: 13.5px; font-weight: 800; }
 
     /* =====================================================================
-       PAGE 4 (SCENE 4): 剧情开头（场一+场二）— LIGHT -> DARK COLLAPSE SHIFT
+       PAGE 4 (SCENE 4): 剧情开头（场一+场二）— HIGH-CONTRAST LIGHT -> DARK SHIFT
        ===================================================================== */
     .slide-layer[data-scene="4"] { color: #141311; transition: color 0.35s ease, opacity 0.35s ease; }
     .slide-layer[data-scene="4"].collapsed-dark { color: #F6F2E9; }
     .s4-prelude {
       padding: 9px 13px;
-      background: rgba(246, 242, 233, 0.85);
+      background: rgba(246, 242, 233, 0.88);
       border-left: 4px solid var(--cobalt);
-      font-size: 13.5px; line-height: 1.52; color: #141311;
+      font-size: 13.8px; line-height: 1.54; color: #141311;
       transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
     }
     .slide-layer[data-scene="4"].collapsed-dark .s4-prelude {
@@ -354,10 +357,18 @@
       border-left-color: #38BDF8;
       color: #E2E8F0;
     }
-    .tension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    .tension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 16px; }
     .tension-item { border-top: 2px solid currentColor; padding-top: 7px; }
-    .tension-item .t-who { font-size: 13.5px; font-weight: 800; color: var(--red); margin-bottom: 3px; }
-    .tension-item .t-say { font-size: 13px; line-height: 1.48; opacity: 0.92; }
+    .tension-item .t-who {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 14px; font-weight: 900; color: #141311; margin-bottom: 3px;
+      transition: color 0.35s ease;
+    }
+    .tension-item .t-who::before {
+      content: ""; width: 7px; height: 7px; background: var(--red); display: inline-block; flex-shrink: 0;
+    }
+    .slide-layer[data-scene="4"].collapsed-dark .tension-item .t-who { color: #FF6B57; }
+    .tension-item .t-say { font-size: 13.4px; line-height: 1.5; opacity: 0.94; }
     .slide-layer[data-scene="4"].collapsed-dark .poetic-line {
       background: rgba(224, 68, 43, 0.22); border-left-color: var(--red); color: #F6F2E9;
     }
@@ -457,22 +468,22 @@
 
     /* =====================================================================
        PAGE 7 (SCENE 7): 拍摄困难与攻坚破局 (ALIGNED TO 3 CANVAS SCULPTURES)
-       Canvas plates live at y = 25.5vh .. 55vh, margin = 5.5vw, gap = 24px
+       Canvas plates live at y = 23.5vh .. 58vh, margin = 5.5vw, gap = 24px
        ===================================================================== */
     .slide-layer[data-scene="7"] {
-      padding: 4.4vh 5.5vw 6.4vh;
+      padding: 4vh 5.5vw 5.8vh;
       flex-direction: column;
       justify-content: flex-start;
     }
     .s7-header {
-      height: 19vh;
-      display: flex; flex-direction: column; justify-content: center; gap: 7px;
+      height: 17.5vh;
+      display: flex; flex-direction: column; justify-content: center; gap: 6px;
     }
     .s7-header .b-title { font-size: clamp(25px, 2.75vw, 37px); }
-    .s7-header-sub { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .s7-header-sub { font-size: 14.5px; color: var(--muted); font-weight: 600; }
     /* Transparent window revealing the 3 live Bauhaus canvas sculptures cleanly */
     .s7-sculpture-window {
-      height: 33vh;
+      height: 38.2vh;
       pointer-events: none;
     }
     .s7-grid {
@@ -480,17 +491,20 @@
       margin-top: 1.6vh;
     }
     .s7-card {
-      border-top: 3.5px solid var(--ink);
-      padding-top: 10px;
-      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 2px solid var(--ink);
+      border-top: 5px solid var(--ink);
+      padding: 14px 16px;
+      box-shadow: 4px 4px 0 rgba(20, 19, 17, 0.10);
+      display: flex; flex-direction: column; gap: 8px;
     }
     .s7-card.blue { border-top-color: var(--cobalt); }
     .s7-card.red { border-top-color: var(--red); }
     .s7-card.gold { border-top-color: #D99B07; }
-    .s7-card h3 { font-size: 17px; font-weight: 900; color: var(--ink); }
-    .s7-row { font-size: 13px; line-height: 1.5; color: #3F3D39; }
+    .s7-card h3 { font-size: 17.5px; font-weight: 900; color: var(--ink); }
+    .s7-row { font-size: 14px; line-height: 1.56; color: #363430; }
     .s7-badge {
-      display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; margin-right: 5px;
+      display: inline-block; font-size: 11.5px; font-weight: 800; padding: 1px 7px; margin-right: 6px;
       vertical-align: 1px;
     }
     .s7-badge.prob { background: #141311; color: #F6F2E9; }
@@ -502,7 +516,7 @@
     .slide-layer[data-scene="8"] { padding: 4vh 5vw 5.8vh; }
     .finale-box {
       margin: auto; text-align: center; width: min(980px, 90vw);
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 15px;
     }
     .finale-kicker {
       font-size: 13px; font-weight: 800; letter-spacing: 0.18em;
@@ -521,34 +535,34 @@
       margin: 4px 0 2px;
     }
     .harvest-card {
-      background: rgba(247, 241, 227, 0.88);
+      background: rgba(247, 241, 227, 0.90);
       border: 2px solid var(--ink); border-top: 5px solid var(--red);
-      padding: 12px 15px;
+      padding: 13px 16px;
       box-shadow: 4px 4px 0 rgba(20, 19, 17, 0.14);
     }
     .harvest-card.h-blue { border-top-color: var(--cobalt); }
     .harvest-card.h-green { border-top-color: var(--green); }
-    .harvest-num { font-family: monospace; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 3px; }
-    .harvest-card h3 { font-size: 16px; font-weight: 900; color: var(--ink); margin-bottom: 5px; }
-    .harvest-card p { font-size: 12.8px; line-height: 1.54; color: #2D2A26; }
+    .harvest-num { font-family: monospace; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 4px; }
+    .harvest-card h3 { font-size: 16.5px; font-weight: 900; color: var(--ink); margin-bottom: 6px; }
+    .harvest-card p { font-size: 13.6px; line-height: 1.56; color: #2D2A26; }
 
-    .finale-quote { font-family: var(--serif); font-size: clamp(16px, 1.45vw, 20px); line-height: 1.68; color: var(--ink); max-width: 720px; font-weight: 700; }
+    .finale-quote { font-family: var(--serif); font-size: clamp(16.5px, 1.48vw, 20.5px); line-height: 1.72; color: var(--ink); max-width: 720px; font-weight: 700; }
     .finale-foot {
       display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
-      padding-top: 10px; border-top: 1.5px solid rgba(20, 19, 17, 0.28); width: 100%;
+      padding-top: 11px; border-top: 1.5px solid rgba(20, 19, 17, 0.28); width: 100%;
     }
-    .finale-credits { font-size: 12.8px; line-height: 1.75; color: #2D2A26; font-weight: 600; text-align: left; }
+    .finale-credits { font-size: 13px; line-height: 1.78; color: #2D2A26; font-weight: 600; text-align: left; }
 
     /* =====================================================================
        WHISPER-QUIET HUD, OVERVIEW GRID (G), HELP (?) & PRESENTER CUE (N)
        ===================================================================== */
     #meta-counter {
-      position: fixed; right: 24px; bottom: 16px; z-index: 40;
+      position: fixed; right: 24px; bottom: 18px; z-index: 40;
       font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 800;
-      color: rgba(20, 19, 17, 0.45); pointer-events: none;
+      color: rgba(20, 19, 17, 0.56); pointer-events: none;
     }
     #meta-counter.hidden { opacity: 0; }
-    #meta-counter.on-dark { color: rgba(246, 242, 233, 0.55); }
+    #meta-counter.on-dark { color: rgba(246, 242, 233, 0.78); }
 
     #micro-hud {
       position: fixed; left: 24px; bottom: 14px; z-index: 42;
@@ -775,7 +789,7 @@
         <ul class="b-list red stagger">
           <li><strong>室友递出台阶：</strong>陈明拎着两瓶水坐到长椅旁——“大家不是气素材没了，是气你抱着手机丢了魂的状态。”</li>
           <li><strong>断网之约：</strong>“错了就补！挑战一次<strong>断网一下午</strong>，亲手把丢了的东西找回来。”</li>
-          <li><strong>锁机转身：</strong>林远把手机锁进书桌抽屉，翻开纸质《校园植物图鉴》熬夜认特征。</li>
+          <li><strong>锁机转身：</strong>把手机锁进书桌抽屉，翻开纸质《校园植物图鉴》熬夜认叶脉。</li>
         </ul>
         <button id="btn-lock" class="bauhaus-btn stagger">🔒 封存手机 · 开启绿地补测（按 → 或 E）</button>
         <div class="poetic-line stagger">〔旁白 OS-06〕真正的朋友，骂的从来不是你犯的错，而是你不肯站起来的样子。</div>
@@ -836,13 +850,13 @@
     <div class="s7-grid stagger">
       <div class="s7-card blue">
         <h3>场地协调受限 · 课余错峰</h3>
-        <div class="s7-row"><span class="s7-badge prob">困境</span>宿舍作息与空教室课程安排冲突，实景拍摄时段碎片化且不可扰民。</div>
+        <div class="s7-row"><span class="s7-badge prob">困境</span>宿舍作息与空教室课程冲突，实景拍摄时段碎片化且不可扰民。</div>
         <div class="s7-row"><span class="s7-badge sol">破局</span>提前沟通室友与同学精准错峰走戏，拍后即时回看补漏，两天高效完成校内 <strong>5 处实景</strong>。</div>
       </div>
       <div class="s7-card red">
         <h3>表演情绪生硬 · 真实代入</h3>
         <div class="s7-row"><span class="s7-badge prob">困境</span>初期教室冲突戏台词偏朗诵腔，争吵张力与情绪转折不够自然。</div>
-        <div class="s7-row"><span class="s7-badge sol">破局</span>全员停机分享各自熬夜刷手机耽误正事的真实经历，改用生活化口语反复磨戏，实现真情流露。</div>
+        <div class="s7-row"><span class="s7-badge sol">破局</span>全员停机分享各自熬夜刷手机耽误正事的真实经历，改用生活化口语反复磨戏，真情流露。</div>
       </div>
       <div class="s7-card gold">
         <h3>10分钟时长把控 · 蒙太奇控时</h3>
@@ -863,17 +877,17 @@
         <div class="harvest-card">
           <div class="harvest-num">HARVEST 01 · 自我觉醒</div>
           <h3>戒除浮躁，回归真实踏实</h3>
-          <p>在角色对照中照见自身，真切体会手机沉溺带来的精神内耗，亲手“动手做成一件事”的充实远胜万条短视频。</p>
+          <p>在角色对照中照见自身，切身体会刷屏内耗；亲手做成一件事的踏实远胜万条视频。</p>
         </div>
         <div class="harvest-card h-blue">
           <div class="harvest-num">HARVEST 02 · 集体成长</div>
           <h3>并肩攻坚，读懂责任信任</h3>
-          <p>从剧本打磨、错峰抢拍到后期调色，七人在分工协同中把“集体、担当、信任、成长”从词汇变成真实记忆。</p>
+          <p>从剧本打磨、错峰抢拍到后期调色，七人协作把“责任、信任与担当”刻进共同记忆。</p>
         </div>
         <div class="harvest-card h-green">
           <div class="harvest-num">HARVEST 03 · 思政落地</div>
           <h3>劳动实践，书写青年答卷</h3>
-          <p>将思政课的<strong>劳动观与实践观</strong>融入微电影创作全链条——脚踩大地、知行合一，才是新时代学子的青春底色。</p>
+          <p>将思政课<strong>劳动观与实践观</strong>融入创作全程，脚踩大地、知行合一，书写青年真实答卷。</p>
         </div>
       </div>
 
@@ -1883,10 +1897,10 @@
           ctx.fillStyle = 'rgba(20,19,17,0.22)'; ctx.fillRect(dx + 6, dy + 98, 296, 6); ctx.fillRect(dx + 296, dy + 6, 6, 98);
           ctx.fillStyle = '#141311'; ctx.font = '800 14px "PingFang SC", "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('清空 142 项素材以释放内存？', dx + 148, dy + 32);
-          ctx.fillStyle = '#E0442B'; ctx.fillRect(dx + 48, dy + 52, 200, 30);
+          ctx.fillStyle = '#E0442B'; ctx.fillRect(dx + 44, dy + 52, 208, 30);
           ctx.fillStyle = '#FFFFFF'; ctx.font = '800 13px "PingFang SC", "Microsoft YaHei", sans-serif';
           ctx.globalAlpha = 0.92 + Math.sin(t * 5) * 0.08;
-          ctx.fillText('按 → 或 E 确认误删', dx + 148, dy + 71);
+          ctx.fillText('全部彻底删除（不可恢复）', dx + 148, dy + 71);
           ctx.textAlign = 'left'; ctx.restore();
         }
       } else {
@@ -1997,7 +2011,7 @@
         ctx.fillStyle = '#262421'; ctx.fillRect(drwX + 8, drwY + 8, drwW - 16, drwH - 16);
         ctx.fillStyle = '#F2B705'; ctx.fillRect(cx - 38, drwY + 30, 76, 10);
         ctx.fillStyle = '#F7F2E6'; ctx.textAlign = 'center'; ctx.font = '700 13px "PingFang SC", sans-serif';
-        ctx.fillText('书桌抽屉（按 → 或 E 锁手机入袋）', cx, drwY + 68);
+        ctx.fillText('书桌抽屉 · 物理封存区', cx, drwY + 68);
         ctx.textAlign = 'left';
         ctx.restore();
       }
@@ -2269,8 +2283,8 @@
         for (let y = 36; y < h; y += 40) ctx.fillRect(x, y, 2, 2);
       }
 
-      const plateY = h * 0.255;
-      const plateH = h * 0.295;
+      const plateY = h * 0.235;
+      const plateH = h * 0.345;
       const margin = w * 0.055;
       const gap = 24;
       const plateW = (w - margin * 2 - gap * 2) / 3;
@@ -2284,46 +2298,42 @@
         ctx.strokeStyle = '#141311'; ctx.lineWidth = 2.5;
         ctx.strokeRect(x, plateY, plateW, plateH);
         ctx.fillStyle = tagCol;
-        ctx.fillRect(x, plateY, 88, 22);
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11px ui-monospace, "PingFang SC", sans-serif';
-        ctx.fillText(label, x + 10, plateY + 15);
+        ctx.fillRect(x, plateY, 92, 24);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11.5px ui-monospace, "PingFang SC", sans-serif';
+        ctx.fillText(label, x + 10, plateY + 16);
       };
 
       // --- SCULPTURE 1: Off-Peak Schedule Dial (场地错峰) ---
       const x1 = margin;
       drawPlateFrame(x1, '#E6EFF7', '01 · 错峰', '#1B4BD1');
-      const c1x = x1 + plateW * 0.5, c1y = plateY + plateH * 0.54, r1 = Math.min(plateW, plateH) * 0.34;
+      const c1x = x1 + plateW * 0.5, c1y = plateY + plateH * 0.52, r1 = Math.min(plateW, plateH) * 0.34;
       ctx.beginPath(); ctx.arc(c1x, c1y, r1, 0, Math.PI * 2); ctx.fillStyle = '#FFFDF8'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = '#141311'; ctx.stroke();
-      // Busy class sectors (dark ink) vs Golden/Green Off-Peak Window!
       ctx.beginPath(); ctx.moveTo(c1x, c1y); ctx.arc(c1x, c1y, r1 - 4, -Math.PI * 0.85, -Math.PI * 0.15); ctx.closePath();
       ctx.fillStyle = 'rgba(20, 19, 17, 0.14)'; ctx.fill();
       ctx.beginPath(); ctx.moveTo(c1x, c1y); ctx.arc(c1x, c1y, r1 - 4, 0.15, 1.35); ctx.closePath();
       ctx.fillStyle = '#1F7A63'; ctx.fill();
       ctx.beginPath(); ctx.moveTo(c1x, c1y); ctx.arc(c1x, c1y, r1 - 4, 1.95, 2.75); ctx.closePath();
       ctx.fillStyle = '#F2B705'; ctx.fill();
-      // Rotating clock needle snapping cleanly into the green off-peak slot!
       const sweep = 0.75 + Math.sin(t * 1.4) * 0.42;
       ctx.strokeStyle = '#E0442B'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(c1x, c1y); ctx.lineTo(c1x + Math.cos(sweep) * (r1 - 8), c1y + Math.sin(sweep) * (r1 - 8)); ctx.stroke();
       ctx.beginPath(); ctx.arc(c1x, c1y, 5, 0, Math.PI * 2); ctx.fillStyle = '#141311'; ctx.fill();
-      ctx.fillStyle = '#173B2E'; ctx.font = '800 11.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('课余黄金窗 · 零干扰', c1x, plateY + plateH - 12);
+      ctx.fillStyle = '#173B2E'; ctx.font = '800 12px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('课余黄金窗 · 零干扰', c1x, plateY + plateH - 13);
       ctx.textAlign = 'left';
 
       // --- SCULPTURE 2: Jagged Noise -> Smooth Resonance Wave (情绪代入) ---
       const x2 = margin + plateW + gap;
       drawPlateFrame(x2, '#F9EBE6', '02 · 代入', '#E0442B');
-      const c2y = plateY + plateH * 0.54;
-      const calm = 0.5 + 0.5 * Math.sin(t * 1.0); // Cycles smoothly between jagged tension and warm resonance!
-      // Center hairline
+      const c2y = plateY + plateH * 0.52;
+      const calm = 0.5 + 0.5 * Math.sin(t * 1.0);
       ctx.strokeStyle = 'rgba(20,19,17,0.16)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x2 + 18, c2y); ctx.lineTo(x2 + plateW - 18, c2y); ctx.stroke();
-      // Dual Bauhaus wave ribbons
       [
-        { col: '#1B4BD1', phase: 0, amp: 32, lw: 3.5 },
-        { col: '#E0442B', phase: 1.4, amp: 24, lw: 2.5 },
-        { col: '#F2B705', phase: 2.6, amp: 18, lw: 2 }
+        { col: '#1B4BD1', phase: 0, amp: 36, lw: 3.5 },
+        { col: '#E0442B', phase: 1.4, amp: 27, lw: 2.5 },
+        { col: '#F2B705', phase: 2.6, amp: 20, lw: 2 }
       ].forEach((wv) => {
         ctx.strokeStyle = wv.col; ctx.lineWidth = wv.lw; ctx.beginPath();
         const steps = 68;
@@ -2332,47 +2342,47 @@
           const px = x2 + 20 + nx * (plateW - 40);
           const env = Math.sin(nx * Math.PI);
           const smooth = Math.sin(nx * Math.PI * 3 - t * 2.6 + wv.phase) * wv.amp * env;
-          const jagged = ((i % 2 === 0 ? 1 : -1) * 18 * (1 - calm) * env);
+          const jagged = ((i % 2 === 0 ? 1 : -1) * 19 * (1 - calm) * env);
           const py = c2y + smooth * (0.45 + 0.55 * calm) + jagged;
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
       });
-      ctx.fillStyle = '#141311'; ctx.font = '800 11.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(calm > 0.55 ? '真实共鸣 · 自然生活化' : '初期生硬 · 朗诵腔', x2 + plateW * 0.5, plateY + plateH - 12);
+      ctx.fillStyle = '#141311'; ctx.font = '800 12px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(calm > 0.55 ? '真实共鸣 · 自然生活化' : '初期生硬 · 朗诵腔', x2 + plateW * 0.5, plateY + plateH - 13);
       ctx.textAlign = 'left';
 
       // --- SCULPTURE 3: Animated 09:20 Montage Timeline Compressor (控时剪辑) ---
       const x3 = margin + (plateW + gap) * 2;
       drawPlateFrame(x3, '#F8F2DF', '03 · 控时', '#D99B07');
       const barX = x3 + 22, barW = plateW - 44;
-      const comp = 0.5 + 0.5 * Math.sin(t * 1.15); // Smoothly demonstrates raw 14:00 -> crisp 09:20 compression!
+      const comp = 0.5 + 0.5 * Math.sin(t * 1.15);
 
-      // Upper raw timeline (redundant gray frames fading/trimming)
       ctx.fillStyle = 'rgba(20, 19, 17, 0.14)';
-      ctx.fillRect(barX, plateY + plateH * 0.34, barW, 18);
+      ctx.fillRect(barX, plateY + plateH * 0.34, barW, 20);
       ctx.fillStyle = '#9CA3AF';
-      ctx.fillRect(barX, plateY + plateH * 0.34, barW * (0.98 - comp * 0.28), 18);
-      ctx.fillStyle = '#57534E'; ctx.font = '700 10.5px monospace';
-      ctx.fillText('RAW CUT ~14:00', barX, plateY + plateH * 0.34 - 6);
+      ctx.fillRect(barX, plateY + plateH * 0.34, barW * (0.98 - comp * 0.28), 20);
+      ctx.fillStyle = '#57534E'; ctx.font = '700 11px monospace';
+      ctx.fillText('RAW CUT ~14:00', barX, plateY + plateH * 0.34 - 7);
 
-      // Lower tight calibrated 10-segment montage cut (09:20)
       const segCols = ['#1E3A8A', '#1D4ED8', '#2563EB', '#3B82F6', '#4B89DC', '#1F7A63', '#65A30D', '#F2B705', '#EA7317', '#E0442B'];
-      const finalW = barW * 0.72;
+      const finalW = barW * 0.70;
       const sw = finalW / 10;
       segCols.forEach((c, i) => {
         ctx.fillStyle = c;
-        ctx.fillRect(barX + i * sw, plateY + plateH * 0.58, sw - 2, 22);
+        ctx.fillRect(barX + i * sw, plateY + plateH * 0.57, sw - 2, 24);
       });
-      // Red 10:00 limit vertical line
-      const limitX = barX + barW * 0.78;
+      const limitX = barX + barW * 0.75;
       ctx.strokeStyle = '#E0442B'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(limitX, plateY + plateH * 0.28); ctx.lineTo(limitX, plateY + plateH * 0.78); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(limitX, plateY + plateH * 0.27); ctx.lineTo(limitX, plateY + plateH * 0.79); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#E0442B'; ctx.font = '800 11px ui-monospace, monospace';
-      ctx.fillText('09:20 ✓', limitX + 6, plateY + plateH * 0.72);
-      ctx.fillStyle = '#141311'; ctx.font = '800 11.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('蒙太奇 + 10条旁白 · 精准收束', x3 + plateW * 0.5, plateY + plateH - 12);
+      // Crisp Bauhaus green 09:20 OK pill badge (never relies on tiny system checkmark glyphs)
+      ctx.fillStyle = '#1F7A63';
+      ctx.fillRect(limitX + 6, plateY + plateH * 0.57 + 1, 66, 22);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11px ui-monospace, Menlo, monospace';
+      ctx.fillText('09:20 OK', limitX + 12, plateY + plateH * 0.57 + 16);
+      ctx.fillStyle = '#141311'; ctx.font = '800 12px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('蒙太奇 + 10条旁白 · 精准收束', x3 + plateW * 0.5, plateY + plateH - 13);
       ctx.textAlign = 'left';
 
       drawRegistrationMarks(ctx, w, h, 'rgba(20, 19, 17, 0.24)', ['#1B4BD1', '#E0442B', '#F2B705', '#1F7A63']);
@@ -2407,10 +2417,17 @@
       ctx.fillStyle = '#141311'; ctx.fillRect(0, h - 10, w, 10);
       ctx.fillStyle = '#E0442B'; ctx.fillRect(0, h - 13, w, 3);
 
-      for (const lf of this.leaves) {
-        const lx = ((lf.x + t * lf.speed * 0.65) % 1.15) * w, ly = lf.y * h * 0.85 + Math.sin(t * 1.4 + lf.phase) * 14;
-        ctx.save(); ctx.translate(lx, ly); ctx.rotate(t * 1.2 + lf.phase); ctx.globalAlpha = 0.6;
-        ctx.fillStyle = lf.color; ctx.beginPath(); ctx.ellipse(0, 0, lf.size, lf.size * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // Warm translucent drifting petals — softly attenuated inside the central typography corridor so text stays 100% spotless
+      const warmCols = ['#E0442B', '#D97706', '#1F7A63', '#F2B705'];
+      for (let idx = 0; idx < this.leaves.length; idx++) {
+        const lf = this.leaves[idx];
+        const lx = ((lf.x + t * lf.speed * 0.62) % 1.15) * w;
+        const ly = lf.y * h * 0.85 + Math.sin(t * 1.4 + lf.phase) * 14;
+        const inTextZone = lx > w * 0.11 && lx < w * 0.89 && ly > h * 0.13 && ly < h * 0.84;
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(t * 1.2 + lf.phase);
+        ctx.globalAlpha = inTextZone ? 0.11 : 0.56;
+        ctx.fillStyle = warmCols[idx % warmCols.length];
+        ctx.beginPath(); ctx.ellipse(0, 0, lf.size, lf.size * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
       drawRegistrationMarks(ctx, w, h, 'rgba(20, 19, 17, 0.32)', ['#141311', '#E0442B', '#F2B705']);
@@ -2491,7 +2508,7 @@
       frame: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="6" y="10" width="36" height="28" fill="none" stroke="${color}" stroke-width="4"/><circle class="em-blink" cx="24" cy="24" r="7" fill="#E0442B"/></svg>`,
       bars: `<svg viewBox="0 0 48 48" width="42" height="42"><rect class="em-bar1" x="6" y="24" width="8" height="18" fill="#141311"/><rect class="em-bar2" x="20" y="14" width="8" height="28" fill="${color}"/><rect class="em-bar3" x="34" y="8" width="8" height="34" fill="#1B4BD1"/></svg>`,
       palette: `<svg viewBox="0 0 48 48" width="42" height="42"><circle class="em-orb1" cx="18" cy="25" r="12" fill="#1B4BD1" opacity="0.88"/><circle class="em-orb2" cx="30" cy="25" r="12" fill="#F2B705" opacity="0.88"/><circle cx="24" cy="17" r="8.5" fill="${color}" opacity="0.9"/></svg>`,
-      wave: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="4" y="4" width="40" height="40" rx="20" fill="#141311"/><path class="em-wave" d="M10 24 Q17 10 24 24 T38 24" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/></svg>`
+      wave: `<svg viewBox="0 0 48 48" width="42" height="42"><circle cx="24" cy="24" r="20" fill="#141311"/><rect class="em-eq1" x="11" y="19" width="3.6" height="10" rx="1.8" fill="#F2B705"/><rect class="em-eq2" x="16.6" y="13" width="3.6" height="22" rx="1.8" fill="${color}"/><rect class="em-eq3" x="22.2" y="9" width="3.6" height="30" rx="1.8" fill="#F6F2E9"/><rect class="em-eq2" x="27.8" y="13" width="3.6" height="22" rx="1.8" fill="${color}"/><rect class="em-eq1" x="33.4" y="19" width="3.6" height="10" rx="1.8" fill="#F2B705"/></svg>`
     };
     return svgs[motif] || svgs.star;
   }
@@ -2678,7 +2695,7 @@
       progressFill.style.width = `${(current / (SCENES.length - 1)) * 100}%`;
       hudEl.classList.toggle('hidden', current === 0);
       counterEl.classList.toggle('hidden', current === 0);
-      const isDark = current === 4 && !!stage.s4Collapsed;
+      const isDark = current === 1 || (current === 4 && !!stage.s4Collapsed);
       hudEl.classList.toggle('on-dark', isDark);
       counterEl.classList.toggle('on-dark', isDark);
       splitControl.classList.toggle('active', current === 6);
