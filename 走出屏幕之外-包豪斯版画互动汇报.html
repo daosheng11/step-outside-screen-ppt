@@ -1,7 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="renderer" content="webkit" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F2BE32'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23E0442B'/%3E%3C/svg%3E" />
   <title>走出屏幕之外 — 包豪斯版画互动汇报</title>
@@ -29,14 +32,14 @@
     }
 
     #stage {
-      position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; z-index: 1;
     }
 
     /* =====================================================================
        SCENE 00: DEADPAN STERILE PPT -> GHOST CURSOR GRABS & FLINGS IT AWAY
        ===================================================================== */
     #slide-boring {
-      position: fixed; inset: 0; z-index: 30;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30;
       background: #FFFFFF; color: #1A1A1A;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer;
@@ -75,7 +78,7 @@
     #slide-boring.cursor-grab .ghost-cursor { opacity: 1; transform: translate(-120px, -110px); }
 
     .boring-keynote-frame {
-      position: absolute; inset: 0; border: 2.5px solid var(--blue);
+      position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 2.5px solid var(--blue);
       opacity: 0; pointer-events: none;
     }
     .boring-keynote-pill {
@@ -108,7 +111,7 @@
        EDITORIAL BAUHAUS SLIDES & KINETIC TYPOGRAPHY REVEAL
        ===================================================================== */
     .slide-layer {
-      position: fixed; inset: 0; z-index: 10;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10;
       pointer-events: none; visibility: hidden; opacity: 0;
       transition: opacity 0.35s ease, visibility 0s linear 0.35s;
       display: flex;
@@ -389,7 +392,7 @@
       transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .s5-beat2 {
-      position: absolute; inset: 0;
+      position: absolute; top: 0; right: 0; bottom: 0; left: 0;
       opacity: 0; transform: translateY(18px); pointer-events: none;
       justify-content: center;
     }
@@ -421,7 +424,7 @@
        ===================================================================== */
     .slide-layer[data-scene="6"] { z-index: 20; }
     #split-control {
-      position: fixed; inset: 0; z-index: 16;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 16;
       pointer-events: none; visibility: hidden; opacity: 0;
       transition: opacity 0.35s ease;
     }
@@ -600,7 +603,7 @@
     #cue-text { font-size: 13.5px; line-height: 1.5; }
 
     #overview-modal {
-      position: fixed; inset: 0; z-index: 80;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 80;
       background: rgba(14, 15, 19, 0.94);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       padding: 40px 6vw; gap: 22px;
@@ -1346,6 +1349,21 @@
     return c;
   }
 
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
   function drawSelectionBox(ctx, x, y, w, h, tag = '', dashed = false) {
     ctx.save();
     ctx.strokeStyle = '#0A84FF';
@@ -1374,7 +1392,7 @@
       const tx = x;
       const ty = y - 27;
       ctx.fillStyle = '#0A84FF';
-      ctx.beginPath(); ctx.roundRect(tx, ty, tw, 21, 4); ctx.fill();
+      drawRoundRect(ctx, tx, ty, tw, 21, 4); ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textBaseline = 'middle';
       ctx.fillText(tag, tx + 9, ty + 11);
@@ -2001,7 +2019,7 @@
             ctx.strokeRect(px - cyc * 45, py - cyc * 45, pw + cyc * 90, ph + cyc * 90);
           }
         }
-        ctx.fillStyle = '#141311'; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
+        ctx.fillStyle = '#141311'; drawRoundRect(ctx, px, py, pw, ph, 10); ctx.fill();
         ctx.fillStyle = '#38BDF8'; ctx.fillRect(px + 8, py + 12, pw - 16, ph - 24);
         ctx.fillStyle = '#E0442B'; ctx.beginPath(); ctx.arc(px + pw - 14, py + 20, 7, 0, Math.PI * 2); ctx.fill();
         if (!this.s5Unlocked) drawSelectionBox(ctx, px - 16, py - 16, pw + 32, ph + 32, '隔着一层屏幕 · 按 → 封存');
@@ -2175,7 +2193,7 @@
           ctx.fillStyle = 'rgba(148,163,184,0.12)';
           ctx.fillRect(cx + 14, y + 66, w * 0.075, 5); ctx.fillRect(cx + 14, y + 78, w * 0.05, 5);
           if ((r + col) % 3 === 0) {
-            ctx.fillStyle = '#E0442B'; ctx.beginPath(); ctx.roundRect(cx + w * 0.115 - 30, y + 10, 24, 15, 8); ctx.fill();
+            ctx.fillStyle = '#E0442B'; drawRoundRect(ctx, cx + w * 0.115 - 30, y + 10, 24, 15, 8); ctx.fill();
             ctx.fillStyle = '#FFF'; ctx.font = '700 9.5px monospace'; ctx.fillText('99+', cx + w * 0.115 - 27, y + 21);
           }
         }
@@ -2192,7 +2210,7 @@
       ctx.fillStyle = glare; ctx.fillRect(px - 72, py - 98, 144, 196);
       ctx.fillStyle = '#7DD3FC'; ctx.fillRect(px + 14, py - 8, 22, 34);
       ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(px - 8, py - 34, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(px - 26, py - 10, 36, 66, 12); ctx.fill();
+      drawRoundRect(ctx, px - 26, py - 10, 36, 66, 12); ctx.fill();
       drawSelectionBox(ctx, px - 72, py - 98, 144, 196, '屏幕之内 · 精神内耗');
       ctx.restore();
 
@@ -2714,24 +2732,36 @@
       }
     }
 
+    let peelTimers = [];
+    function clearPeelTimers() {
+      peelTimers.forEach((id) => clearTimeout(id));
+      peelTimers = [];
+      isTransitioning = false;
+    }
+
+    function safeSound(fn) {
+      try { fn(); } catch (_) {}
+    }
+
     function applyDOM(target, prev, instant = false) {
+      clearPeelTimers();
       if (prev === 0 && target === 1 && !instant) {
         // Choreographed 2-Stage Keynote Ghost-Cursor Comedy Peel
         isTransitioning = true;
         boringEl.classList.add('cursor-grab');
-        setTimeout(() => {
-          sound.playClick();
+        peelTimers.push(setTimeout(() => {
+          safeSound(() => sound.playClick());
           boringEl.classList.add('selected');
-        }, 280);
-        setTimeout(() => {
-          sound.playPaperTear();
+        }, 260));
+        peelTimers.push(setTimeout(() => {
+          safeSound(() => sound.playPaperTear());
           boringEl.classList.add('peeling');
           slides.forEach((s) => s.classList.toggle('active', Number(s.dataset.scene) === 1));
-        }, 640);
-        setTimeout(() => {
+        }, 600));
+        peelTimers.push(setTimeout(() => {
           boringEl.classList.remove('visible', 'cursor-grab', 'selected', 'peeling');
           isTransitioning = false;
-        }, 1260);
+        }, 1220));
       } else if (target === 0) {
         boringEl.classList.remove('cursor-grab', 'selected', 'peeling');
         boringEl.classList.add('visible');
@@ -2777,13 +2807,17 @@
 
     function goTo(target, instant = false) {
       const now = performance.now();
-      if (!instant && now - lastNavAt < 200) return;
+      if (!instant && now - lastNavAt < 220) return;
       if (target < 0 || target >= SCENES.length) return;
       if (!instant && target === current && current !== 0) return;
-      if (isTransitioning) return;
+      if (!instant && isTransitioning) return;
       lastNavAt = now;
 
-      if (!instant) sound.init();
+      if (document.activeElement && document.activeElement.blur) {
+        try { document.activeElement.blur(); } catch (_) {}
+      }
+
+      if (!instant) safeSound(() => sound.init());
       if (!clockStarted && target > 0) {
         clockStarted = true;
         startMs = performance.now();
@@ -2791,8 +2825,8 @@
 
       const prev = current;
       current = target;
-      stage.setScene(current, prev, instant);
-      if (!instant) sound.enterScene(current, prev);
+      try { stage.setScene(current, prev, instant); } catch (_) {}
+      if (!instant) safeSound(() => sound.enterScene(current, prev));
       applyDOM(current, prev, instant);
       updateUI();
       scheduleAuto();
@@ -2801,9 +2835,9 @@
     // Page 4 (Scene 4) Manual Beat 2: 142-tile collapse + dead silence
     function triggerCollapseBeat() {
       if (current !== 4 || stage.s4Collapsed) return;
-      sound.init();
+      safeSound(() => sound.init());
       stage.triggerS4Collapse();
-      sound.playCollapse();
+      safeSound(() => sound.playCollapse());
       if (scene4El) scene4El.classList.add('collapsed-dark');
       if (btnCollapse) {
         btnCollapse.classList.add('done');
@@ -2816,10 +2850,10 @@
     // Page 5 (Scene 5) Manual Beat 2: Lock phone -> Confetti -> Live Botanical Monograph Plate
     function triggerUnlockBeat() {
       if (current !== 5) return;
-      sound.init();
+      safeSound(() => sound.init());
       if (!stage.s5Unlocked) {
         stage.triggerS5Unlock();
-        sound.playUnlockBloom();
+        safeSound(() => sound.playUnlockBloom());
       }
       if (scene5El) scene5El.classList.add('unlocked-meadow');
       if (btnLock) {
@@ -2836,7 +2870,7 @@
 
     function next() {
       const now = performance.now();
-      if (now - lastNavAt < 200 || isTransitioning) return;
+      if (now - lastNavAt < 220 || isTransitioning) return;
       if (showOverview) { toggleOverview(false); return; }
       if (current === 4 && !stage.s4Collapsed) {
         lastNavAt = now;
@@ -2853,9 +2887,8 @@
 
     function prev() {
       const now = performance.now();
-      if (now - lastNavAt < 200 || isTransitioning) return;
+      if (now - lastNavAt < 220 || isTransitioning) return;
       if (showOverview) { toggleOverview(false); return; }
-      // Symmetrical beat-back so presenters can undo a beat click cleanly
       if (current === 4 && stage.s4Collapsed) {
         lastNavAt = now;
         resetSceneBeat(4);
@@ -2896,7 +2929,7 @@
         e.stopPropagation();
         e.currentTarget.blur();
         clockStarted = false;
-        goTo(0);
+        goTo(0, true);
       });
     }
     boringEl.addEventListener('click', () => { if (current === 0) next(); });
@@ -2908,13 +2941,15 @@
       stage.draggingSplit = true;
       stage.setSplitRatio(r);
       splitHandle.style.left = (r * 100).toFixed(2) + '%';
-      sound.setSplit(r);
+      safeSound(() => sound.setSplit(r));
     }
     splitHandle.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      sound.init();
+      safeSound(() => sound.init());
       dragging = true;
-      splitHandle.setPointerCapture(e.pointerId);
+      if (splitHandle.setPointerCapture) {
+        try { splitHandle.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
     window.addEventListener('pointermove', (e) => {
       stage.setMouse(e.clientX, e.clientY);
@@ -2928,7 +2963,7 @@
     btnPrev.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); prev(); });
     btnNext.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); next(); });
     btnAuto.addEventListener('click', (e) => {
-      e.stopPropagation(); e.currentTarget.blur(); sound.init();
+      e.stopPropagation(); e.currentTarget.blur(); safeSound(() => sound.init());
       autoPlay = !autoPlay;
       btnAuto.classList.toggle('active', autoPlay);
       btnAuto.textContent = autoPlay ? '暂停' : '自动';
@@ -2936,7 +2971,7 @@
       else clearTimeout(autoTimer);
     });
     btnMute.addEventListener('click', (e) => {
-      e.stopPropagation(); e.currentTarget.blur(); sound.init();
+      e.stopPropagation(); e.currentTarget.blur(); safeSound(() => sound.init());
       const m = sound.toggleMute();
       btnMute.textContent = m ? '静音' : '音效';
     });
@@ -2952,13 +2987,27 @@
     });
     btnFs.addEventListener('click', (e) => {
       e.stopPropagation(); e.currentTarget.blur();
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
+      try {
+        if (!document.fullscreenElement) {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (req) {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => {});
+          }
+        } else {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (ex) {
+            const p = ex.call(document);
+            if (p && p.catch) p.catch(() => {});
+          }
+        }
+      } catch (_) {}
     });
     overviewEl.addEventListener('click', () => toggleOverview(false));
     helpEl.addEventListener('click', () => toggleHelp(false));
 
-    // Full Classroom Clicker & Keyboard Shortcuts
+    // Full Classroom Clicker & Keyboard Shortcuts (supports ArrowRight/Down/PageDown/Space/Enter)
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       if (e.key === 'Escape') {
@@ -2966,9 +3015,9 @@
         if (showHelp) toggleHelp(false);
         return;
       }
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault(); next();
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Backspace') {
         e.preventDefault(); prev();
       } else if (e.key === 'f' || e.key === 'F') btnFs.click();
       else if (e.key === 'm' || e.key === 'M') btnMute.click();
@@ -2982,14 +3031,14 @@
       } else if (e.key === '[' && current === 6) {
         const r = Math.max(0.06, stage.splitRatio - 0.14);
         stage.targetSplitRatio = r;
-        sound.setSplit(r);
+        safeSound(() => sound.setSplit(r));
       } else if (e.key === ']' && current === 6) {
         const r = Math.min(0.94, stage.splitRatio + 0.14);
         stage.targetSplitRatio = r;
-        sound.setSplit(r);
+        safeSound(() => sound.setSplit(r));
       } else if (e.key >= '1' && e.key <= '9') {
         toggleOverview(false);
-        goTo(Number(e.key) - 1);
+        goTo(Number(e.key) - 1, true);
       }
     });
 
@@ -3006,7 +3055,9 @@
     function tick(now) {
       const dt = (now - last) / 1000;
       last = now;
-      stage.render(dt);
+      try {
+        stage.render(dt);
+      } catch (_) {}
 
       if (current === 6) {
         if (!dragging) splitHandle.style.left = (stage.splitRatio * 100).toFixed(2) + '%';
